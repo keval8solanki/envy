@@ -1,0 +1,139 @@
+# Envy — Design Specification
+
+**Date:** 2026-12-17  
+**Visual Design:** [docs/envy.pen](../../envy.pen)  
+**Stack:** Rust (2024 edition), GPUI, `gpui-kit = "1.0.0"`
+
+---
+
+## 1. Purpose & Scope
+
+**Envy** is a minimal, modern, black-and-white dark-themed desktop application for managing `.env*` environment files across all repositories and project directories on a user's machine.
+
+### Core Capabilities
+- **Deep Directory Scanning:** Scans configured root directories (default `~`) on launch and on demand via a **Scan** button, respecting a `.gitignore`-style ignore file.
+- **Project-Grouped Navigation:** Groups discovered `.env*` files by project (nearest `.git` root, or immediate parent folder if not a git repository) in a collapsible, searchable sidebar.
+- **File Lifecycle Management:** Create new `.env*` files inside any project, rename existing `.env*` files, and delete `.env*` files with confirmation.
+- **Interactive Key-Value Editor:** Separate `Key` and `Value` inputs per variable, secret masking/reveal toggle, add/delete variable rows, and lossless preservation of comments/blank lines on save.
+- **Cross-Project Transfer:** Copy or move any key-value pair from one project's `.env*` file to another project's `.env*` file.
+- **Explicit Save, Undo/Redo & Version History:**
+  - `Cmd+S` saves changes to disk and records a version snapshot.
+  - `Cmd+Z` undoes edits; `Cmd+R` redoes edits.
+  - Per-file persistent **Version History** drawer to inspect and restore any previous saved snapshot.
+
+---
+
+## 2. Visual Design System
+
+Defined in [docs/envy.pen](../../envy.pen) using a strict monochrome dark palette:
+
+| Token | Hex | Usage |
+|---|---|---|
+| `bg-app` | `#09090B` | Main editor & app canvas |
+| `bg-surface` | `#111113` | Topbar, sidebar, history drawer, inputs |
+| `bg-elevated` | `#18181B` | Active file row, current draft card, active tab |
+| `bg-hover` | `#202024` | Hover states |
+| `border-subtle` | `#27272A` | 1px hairlines, input borders, dividers |
+| `border-strong` | `#3F3F46` | Active borders, modal outlines |
+| `text-primary` | `#FAFAFA` | Primary labels, keys, revealed values |
+| `text-secondary` | `#A1A1AA` | Inactive file names, secondary buttons |
+| `text-muted` | `#71717A` | Paths, shortcuts, column headers, masked dots |
+| `accent-white` | `#FFFFFF` | Primary CTA (`Save ⌘S`, `Save & Rescan`), dirty dot |
+| `accent-ink` | `#09090B` | Text on `accent-white` buttons |
+
+**Typography:** UI sans (`Inter` / system sans) for headings, buttons, and labels; monospace (`Geist Mono` / system mono) for `.env*` filenames, keys, values, paths, ignore patterns, and keyboard shortcuts.
+
+---
+
+## 3. Architecture & Module Boundaries
+
+The crate is organized into focused, independently testable core modules plus a GPUI UI layer:
+
+### 3.1 `settings` (`src/settings.rs`)
+Manages persistent app configuration and the `.gitignore`-format ignore file.
+- **Config directory:** `~/.config/envy/` (via `dirs::config_dir()` or `$HOME/.config/envy`).
+- **`settings.json`:**
+  - `scan_roots: Vec<PathBuf>` (default: `[~]`)
+  - `scan_on_launch: bool` (default: `true`)
+- **`.envyignore`:** Plain text file using standard `.gitignore` syntax (globs, trailing `/` for directories, `!` negation, `#` comments).
+  - Default patterns on first launch:
+    ```gitignore
+    node_modules/
+    target/
+    .git/
+    dist/
+    build/
+    .next/
+    Library/
+    .Trash/
+    *.bak
+    ```
+- **API:** `SettingsStore::load()`, `SettingsStore::save()`, `SettingsStore::load_ignore_text()`, `SettingsStore::save_ignore_text()`.
+
+### 3.2 `scanner` (`src/scanner.rs`)
+Performs deep directory traversal off the UI thread.
+- **Traversal:** Uses `ignore::WalkBuilder` (or `walkdir` + `ignore::gitignore::Gitignore`) configured with `.envyignore` patterns so ignored directories (e.g. `node_modules/`, `target/`, `Library/`) are pruned without descending into them.
+- **File Matching:** Matches files whose filename starts with `.env` (e.g. `.env`, `.env.local`, `.env.production`, `.env.test`), excluding `.envyignore` or directories.
+- **Project Grouping:** For each discovered `.env*` file, walks ancestors up to the scan root looking for a `.git` directory/file.
+  - If found, the project root is that `.git` parent directory and the project name is its folder name.
+  - Otherwise, the project root is the `.env*` file's parent directory.
+- **Output:** `Vec<ProjectGroup>` sorted alphabetically by project name, with `.env*` files sorted alphabetically within each project.
+
+### 3.3 `env_file` (`src/env_file.rs`)
+Parses and serializes `.env*` files while preserving comments and formatting.
+- **Data Model:**
+  - `EnvLine::Pair { id: u64, key: String, value: String, quote: QuoteStyle }`
+  - `EnvLine::Comment(String)`
+  - `EnvLine::Blank`
+  - `EnvDocument { path: PathBuf, lines: Vec<EnvLine> }`
+- **Parser:** Handles `KEY=VALUE`, `export KEY=VALUE`, single/double-quoted values, inline `#` comments on unquoted values, and empty values.
+- **Editor Operations:** Returns/mutates indexed `EnvPair` views (`key`, `value`, `masked: bool`) while keeping `Comment` and `Blank` lines intact when serializing back to `.env` format.
+- **File Operations:** `create_env_file(dir, filename)`, `rename_env_file(old_path, new_filename)`, `delete_env_file(path)` with validation (filename must start with `.env`, no path separators, no overwriting existing files).
+
+### 3.4 `history` (`src/history.rs`)
+Handles in-memory Undo/Redo and persistent per-file Version History.
+- **Undo / Redo (`UndoStack` per open file):**
+  - Stores `Vec<Vec<EnvLine>>` states + `cursor: usize`.
+  - `push(state, summary)` truncates any redo tail and appends.
+  - `undo()` (`Cmd+Z`) steps `cursor` back; `redo()` (`Cmd+R`) steps `cursor` forward.
+- **Persistent Version History (`HistoryStore`):**
+  - Stored under `~/.config/envy/history/<blake3-or-sha256-of-path>.json`.
+  - Each `VersionEntry` stores `id`, `timestamp` (UTC/local), `summary` (e.g. `"Edited STRIPE_SECRET"`, `"Added REDIS_URL"`, `"Initial scan snapshot"`), and `content: String` (full serialized `.env` text).
+  - Recorded on initial load (if no history exists yet) and on every `Cmd+S` save (or restore).
+  - Restoring a version loads its parsed lines into the active editor as a new undoable edit (or saves/marks dirty so the user can review and `Cmd+S`, or restores directly with an undo entry).
+
+### 3.5 `ui` (`src/ui/`)
+GPUI + `gpui-kit` workspace implementing the three-pane design from `docs/envy.pen`:
+- **`AppState` / `WorkspaceView`:** Owns scanned `Vec<ProjectGroup>`, open `EditorBuffer`s (keyed by `PathBuf` so unsaved edits and undo stacks persist when switching files), active file selection, search query, and active modal/drawer state.
+- **Keyboard Bindings:**
+  - `Cmd+S`: Save active `.env*` file & append version snapshot.
+  - `Cmd+Z`: Undo in active file.
+  - `Cmd+R`: Redo in active file.
+  - `Cmd+K`: Focus sidebar filter input.
+- **Views:**
+  - `Topbar`: `envy` wordmark, root summary, **Scan** button (with scanning spinner/status), **History** drawer toggle, **Settings** button.
+  - `Sidebar`: Filter input (`⌘K`), collapsible project sections with `+` (create `.env*` file), `.env*` file rows with dirty dot (`•`), and scan status footer.
+  - `EnvEditor`: Breadcrumb, path, `Rename` / `Delete` file buttons, `Undo ⌘Z`, `Redo ⌘R`, `+ Variable`, `Save ⌘S`, scrollable rows with separate `Key` and `Value` inputs, `Show/Hide`, `Copy` (copies to clipboard + internal variable clipboard for `Cmd+V` paste), `Move` (opens Transfer Modal), `×` (delete row).
+  - `HistoryDrawer`: Timeline of `VersionEntry` cards with **Restore** button.
+  - `SettingsModal`: Scan roots list (`~` default, `+ Add Root`, remove), `Scan on launch` toggle, `.gitignore` ignore patterns editor, `Save & Rescan`.
+  - `TransferModal`: `Move` / `Copy` segmented toggle, searchable target `project / .env*` list, executes transfer (removing from source if `Move`, appending/updating in target, marking affected buffers dirty or saving).
+  - `FileModal`: Lightweight prompt for **Create `.env*` file**, **Rename `.env*` file**, or **Confirm Delete**.
+
+---
+
+## 4. Error Handling & Edge Cases
+
+- **Unreadable directories / permission errors** during `~` scan (e.g. macOS TCC-protected folders): silently skipped by the walker without aborting the scan; count of skipped/scanned files shown cleanly.
+- **Unsaved changes on file delete/rename/rescan:** Warn or preserve dirty buffers in memory; renaming updates the buffer's `PathBuf` and migrates/preserves history key.
+- **Duplicate keys in `.env`:** Preserved in order; editing a row updates that specific `EnvLine` by `id`.
+- **Empty or malformed `.env` files:** Non-key lines are preserved as raw lines so data is never silently lost.
+
+---
+
+## 5. Testing Strategy
+
+- **Unit tests** for `env_file` (parsing comments, quotes, `export`, round-trip serialization, create/rename/delete validation).
+- **Unit tests** for `scanner` (`.gitignore` pattern matching, negation `!`, grouping by `.git` root vs parent dir).
+- **Unit tests** for `history` (undo/redo cursor behavior, redo truncation on new edit, version snapshot persistence & restore).
+- **Unit tests** for `settings` (default `~` root, `.envyignore` load/save).
+- **Build & UI smoke verification:** `cargo test` and `cargo build` / `cargo run` on macOS.
