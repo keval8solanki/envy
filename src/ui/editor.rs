@@ -82,44 +82,6 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
                 .items_center()
                 .child(
                     div()
-                        .id("btn-undo")
-                        .px(px(10.0))
-                        .py(px(5.0))
-                        .rounded(px(6.0))
-                        .bg(EnvyColors::bg_surface())
-                        .border_1()
-                        .border_color(EnvyColors::border_subtle())
-                        .text_xs()
-                        .text_color(if buf.undo.can_undo() {
-                            EnvyColors::text_primary()
-                        } else {
-                            EnvyColors::text_muted()
-                        })
-                        .cursor_pointer()
-                        .on_click(cx.listener(|this, _, window, cx| this.undo_active(window, cx)))
-                        .child("Undo ⌘Z"),
-                )
-                .child(
-                    div()
-                        .id("btn-redo")
-                        .px(px(10.0))
-                        .py(px(5.0))
-                        .rounded(px(6.0))
-                        .bg(EnvyColors::bg_surface())
-                        .border_1()
-                        .border_color(EnvyColors::border_subtle())
-                        .text_xs()
-                        .text_color(if buf.undo.can_redo() {
-                            EnvyColors::text_primary()
-                        } else {
-                            EnvyColors::text_muted()
-                        })
-                        .cursor_pointer()
-                        .on_click(cx.listener(|this, _, window, cx| this.redo_active(window, cx)))
-                        .child("Redo ⌘R"),
-                )
-                .child(
-                    div()
                         .id("btn-add-var")
                         .px(px(10.0))
                         .py(px(5.0))

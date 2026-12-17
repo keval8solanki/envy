@@ -231,7 +231,7 @@ pub fn render_sidebar(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> 
 
     let refresh_label = view
         .last_refreshed_at
-        .map(|t| format!("Last refresh {}", t.format("%H:%M:%S")))
+        .map(|t| format!("Last refresh {}", t.format("%b %d, %I:%M %p")))
         .unwrap_or_else(|| "Not refreshed yet".into());
     let status_text = if view.is_scanning {
         "Scanning...".into()
