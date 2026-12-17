@@ -1,0 +1,701 @@
+use super::theme::EnvyColors;
+use super::{ActiveModal, DeleteTarget, WorkspaceView};
+use crate::env_file::{self, EnvLine};
+use crate::settings::{self, AppSettings};
+use gpui_kit::assets::IconName;
+use gpui_kit::component::input::{Input, Textarea};
+use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder;
+use gpui_kit::{
+    Context, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement, Styled,
+    div, px, rgba,
+};
+use std::collections::HashSet;
+use std::path::PathBuf;
+
+pub fn render_modals(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> impl IntoElement {
+    let content = match &view.modal {
+        ActiveModal::None => return div().into_any_element(),
+        ActiveModal::Settings {
+            roots_text,
+            scan_on_launch,
+            ..
+        } => render_settings_modal(view, roots_text.clone(), *scan_on_launch, cx).into_any_element(),
+        ActiveModal::Transfer {
+            line_ids,
+            is_move,
+            target_path,
+        } => render_transfer_modal(view, line_ids.clone(), *is_move, target_path.clone(), cx).into_any_element(),
+        ActiveModal::CreateFile {
+            project_root,
+            project_name,
+        } => render_file_modal(
+            view,
+            format!("New .env file in {project_name}"),
+            "Create File",
+            Some(project_root.clone()),
+            None,
+            cx,
+        )
+        .into_any_element(),
+        ActiveModal::RenameFile { old_path, old_name } => render_file_modal(
+            view,
+            format!("Rename {old_name}"),
+            "Rename",
+            None,
+            Some(old_path.clone()),
+            cx,
+        )
+        .into_any_element(),
+        ActiveModal::DeleteConfirm(target) => render_delete_modal(target.clone(), cx).into_any_element(),
+    };
+
+    div()
+        .id("modal-backdrop")
+        .absolute()
+        .inset_0()
+        .bg(rgba(0x00000099))
+        .flex()
+        .items_center()
+        .justify_center()
+        .child(content)
+        .into_any_element()
+}
+
+fn render_settings_modal(
+    view: &WorkspaceView,
+    roots_text: Vec<String>,
+    scan_on_launch: bool,
+    cx: &mut Context<WorkspaceView>,
+) -> impl IntoElement {
+    let mut root_rows = Vec::new();
+    for (idx, r) in roots_text.iter().enumerate() {
+        root_rows.push(
+            h_flex()
+                .w_full()
+                .h(px(34.0))
+                .px(px(12.0))
+                .justify_between()
+                .items_center()
+                .rounded(px(6.0))
+                .bg(EnvyColors::bg_app())
+                .border_1()
+                .border_color(EnvyColors::border_subtle())
+                .child(div().text_xs().text_color(EnvyColors::text_primary()).child(r.clone()))
+                .child(
+                    div()
+                        .id(("rm-root", idx))
+                        .cursor_pointer()
+                        .text_xs()
+                        .text_color(EnvyColors::text_secondary())
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            if let ActiveModal::Settings { roots_text, .. } = &mut this.modal {
+                                if roots_text.len() > 1 {
+                                    roots_text.remove(idx);
+                                }
+                            }
+                            cx.notify();
+                        }))
+                        .child(IconName::X),
+                ),
+        );
+    }
+
+    v_flex()
+        .w(px(640.0))
+        .max_h(px(600.0))
+        .bg(EnvyColors::bg_surface())
+        .border_1()
+        .border_color(EnvyColors::border_strong())
+        .rounded(px(12.0))
+        .overflow_hidden()
+        .child(
+            h_flex()
+                .w_full()
+                .h(px(50.0))
+                .px(px(20.0))
+                .justify_between()
+                .items_center()
+                .border_b_1()
+                .border_color(EnvyColors::border_subtle())
+                .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(EnvyColors::text_primary()).child("Settings"))
+                .child(
+                    div()
+                        .id("close-settings")
+                        .cursor_pointer()
+                        .text_color(EnvyColors::text_muted())
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.modal = ActiveModal::None;
+                            cx.notify();
+                        }))
+                        .child(IconName::X),
+                ),
+        )
+        .child(
+            v_flex()
+                .p(px(20.0))
+                .gap(px(16.0))
+                .child(
+                    v_flex()
+                        .gap(px(8.0))
+                        .child(div().text_xs().text_color(EnvyColors::text_muted()).child("SCAN ROOTS"))
+                        .children(root_rows)
+                        .child(
+                            h_flex()
+                                .gap(px(8.0))
+                                .items_center()
+                                .child(div().flex_1().child(Input::new(&view.settings_root_input)))
+                                .child(
+                                    div()
+                                        .id("add-root-btn")
+                                        .px(px(10.0))
+                                        .py(px(6.0))
+                                        .rounded(px(6.0))
+                                        .bg(EnvyColors::bg_elevated())
+                                        .border_1()
+                                        .border_color(EnvyColors::border_subtle())
+                                        .text_xs()
+                                        .text_color(EnvyColors::text_primary())
+                                        .cursor_pointer()
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            let val = this.settings_root_input.read(cx).value().trim().to_string();
+                                            if !val.is_empty() {
+                                                if let ActiveModal::Settings { roots_text, .. } = &mut this.modal {
+                                                    roots_text.push(val);
+                                                }
+                                                this.settings_root_input.update(cx, |inp, cx| inp.set_value("", window, cx));
+                                                cx.notify();
+                                            }
+                                        }))
+                                        .child("+ Add Root"),
+                                ),
+                        ),
+                )
+                .child(
+                    h_flex()
+                        .w_full()
+                        .justify_between()
+                        .items_center()
+                        .child(div().text_xs().text_color(EnvyColors::text_secondary()).child("Scan directories automatically on launch"))
+                        .child(
+                            div()
+                                .id("toggle-launch-scan")
+                                .w(px(34.0))
+                                .h(px(18.0))
+                                .p(px(2.0))
+                                .rounded_full()
+                                .cursor_pointer()
+                                .flex()
+                                .items_center()
+                                .justify_end()
+                                .bg(if scan_on_launch {
+                                    EnvyColors::accent_white()
+                                } else {
+                                    EnvyColors::border_subtle()
+                                })
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    if let ActiveModal::Settings { scan_on_launch, .. } = &mut this.modal {
+                                        *scan_on_launch = !*scan_on_launch;
+                                    }
+                                    cx.notify();
+                                }))
+                                .child(div().w(px(14.0)).h(px(14.0)).rounded_full().bg(EnvyColors::accent_ink())),
+                        ),
+                )
+                .child(
+                    v_flex()
+                        .gap(px(6.0))
+                        .child(div().text_xs().text_color(EnvyColors::text_muted()).child("IGNORE PATTERNS (.gitignore syntax)"))
+                        .child(div().h(px(180.0)).child(Textarea::new(&view.settings_ignore_input))),
+                ),
+        )
+        .child(
+            h_flex()
+                .w_full()
+                .h(px(52.0))
+                .px(px(20.0))
+                .justify_end()
+                .items_center()
+                .gap(px(8.0))
+                .border_t_1()
+                .border_color(EnvyColors::border_subtle())
+                .child(
+                    div()
+                        .id("settings-cancel")
+                        .px(px(12.0))
+                        .py(px(6.0))
+                        .rounded(px(6.0))
+                        .border_1()
+                        .border_color(EnvyColors::border_subtle())
+                        .text_xs()
+                        .text_color(EnvyColors::text_secondary())
+                        .cursor_pointer()
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.modal = ActiveModal::None;
+                            cx.notify();
+                        }))
+                        .child("Cancel"),
+                )
+                .child(
+                    div()
+                        .id("settings-save")
+                        .px(px(14.0))
+                        .py(px(6.0))
+                        .rounded(px(6.0))
+                        .bg(EnvyColors::accent_white())
+                        .text_xs()
+                        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                        .text_color(EnvyColors::accent_ink())
+                        .cursor_pointer()
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            let new_ignore = this.settings_ignore_input.read(cx).value().to_string();
+                            if let ActiveModal::Settings {
+                                roots_text,
+                                scan_on_launch,
+                                ..
+                            } = &this.modal
+                            {
+                                let new_settings = AppSettings {
+                                    scan_roots: roots_text.iter().map(|s| settings::expand_tilde(s)).collect(),
+                                    scan_on_launch: *scan_on_launch,
+                                };
+                                let _ = this.settings_store.save_settings(&new_settings);
+                                let _ = this.settings_store.save_ignore_text(&new_ignore);
+                                this.settings = new_settings;
+                                this.ignore_text = new_ignore;
+                            }
+                            this.modal = ActiveModal::None;
+                            this.refresh_workspace(window, cx);
+                        }))
+                        .child("Save & Rescan"),
+                ),
+        )
+}
+
+fn render_transfer_modal(
+    view: &WorkspaceView,
+    line_ids: Vec<u64>,
+    is_move: bool,
+    target_path: Option<PathBuf>,
+    cx: &mut Context<WorkspaceView>,
+) -> impl IntoElement {
+    let mut target_rows = Vec::new();
+    let mut idx = 0usize;
+    for proj in &view.projects {
+        for f in &proj.files {
+            if view.active_file.as_ref() == Some(&f.path) {
+                continue;
+            }
+            let p = f.path.clone();
+            let sel = target_path.as_ref() == Some(&p);
+            target_rows.push(
+                h_flex()
+                    .id(("xfer-target", idx))
+                    .w_full()
+                    .h(px(34.0))
+                    .px(px(12.0))
+                    .justify_between()
+                    .items_center()
+                    .rounded(px(6.0))
+                    .cursor_pointer()
+                    .bg(if sel { EnvyColors::bg_elevated() } else { EnvyColors::bg_app() })
+                    .border_1()
+                    .border_color(if sel {
+                        EnvyColors::border_strong()
+                    } else {
+                        EnvyColors::border_subtle()
+                    })
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if let ActiveModal::Transfer { target_path, .. } = &mut this.modal {
+                            *target_path = Some(p.clone());
+                        }
+                        cx.notify();
+                    }))
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(if sel {
+                                EnvyColors::text_primary()
+                            } else {
+                                EnvyColors::text_secondary()
+                            })
+                            .child(format!("{} / {}", proj.name, f.filename)),
+                    )
+                    .when(sel, |el| el.child(div().text_xs().text_color(EnvyColors::text_primary()).child(IconName::Check))),
+            );
+            idx += 1;
+        }
+    }
+
+    let action_lbl = if is_move {
+        format!("Move {} variable(s)", line_ids.len())
+    } else {
+        format!("Copy {} variable(s)", line_ids.len())
+    };
+
+    v_flex()
+        .w(px(420.0))
+        .bg(EnvyColors::bg_surface())
+        .border_1()
+        .border_color(EnvyColors::border_strong())
+        .rounded(px(12.0))
+        .overflow_hidden()
+        .child(
+            h_flex()
+                .w_full()
+                .h(px(48.0))
+                .px(px(16.0))
+                .justify_between()
+                .items_center()
+                .border_b_1()
+                .border_color(EnvyColors::border_subtle())
+                .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(EnvyColors::text_primary()).child("Transfer Variable(s)"))
+                .child(
+                    div()
+                        .id("close-xfer")
+                        .cursor_pointer()
+                        .text_color(EnvyColors::text_muted())
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.modal = ActiveModal::None;
+                            cx.notify();
+                        }))
+                        .child(IconName::X),
+                ),
+        )
+        .child(
+            v_flex()
+                .p(px(16.0))
+                .gap(px(12.0))
+                .child(
+                    h_flex()
+                        .w_full()
+                        .p(px(3.0))
+                        .gap(px(4.0))
+                        .rounded(px(6.0))
+                        .bg(EnvyColors::bg_app())
+                        .border_1()
+                        .border_color(EnvyColors::border_subtle())
+                        .child(
+                            div()
+                                .id("tab-move")
+                                .flex_1()
+                                .h(px(26.0))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .rounded(px(4.0))
+                                .cursor_pointer()
+                                .bg(if is_move { EnvyColors::bg_elevated() } else { gpui_kit::transparent_black() })
+                                .text_xs()
+                                .text_color(if is_move { EnvyColors::text_primary() } else { EnvyColors::text_secondary() })
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    if let ActiveModal::Transfer { is_move, .. } = &mut this.modal {
+                                        *is_move = true;
+                                    }
+                                    cx.notify();
+                                }))
+                                .child("Move"),
+                        )
+                        .child(
+                            div()
+                                .id("tab-copy")
+                                .flex_1()
+                                .h(px(26.0))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .rounded(px(4.0))
+                                .cursor_pointer()
+                                .bg(if !is_move { EnvyColors::bg_elevated() } else { gpui_kit::transparent_black() })
+                                .text_xs()
+                                .text_color(if !is_move { EnvyColors::text_primary() } else { EnvyColors::text_secondary() })
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    if let ActiveModal::Transfer { is_move, .. } = &mut this.modal {
+                                        *is_move = false;
+                                    }
+                                    cx.notify();
+                                }))
+                                .child("Copy"),
+                        ),
+                )
+                .child(
+                    v_flex()
+                        .id("xfer-scroll")
+                        .max_h(px(200.0))
+                        .overflow_y_scroll()
+                        .gap(px(6.0))
+                        .children(target_rows),
+                ),
+        )
+        .child(
+            h_flex()
+                .w_full()
+                .h(px(48.0))
+                .px(px(16.0))
+                .justify_end()
+                .items_center()
+                .gap(px(8.0))
+                .border_t_1()
+                .border_color(EnvyColors::border_subtle())
+                .child(
+                    div()
+                        .id("confirm-xfer")
+                        .px(px(14.0))
+                        .py(px(6.0))
+                        .rounded(px(6.0))
+                        .bg(EnvyColors::accent_white())
+                        .text_xs()
+                        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                        .text_color(EnvyColors::accent_ink())
+                        .cursor_pointer()
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            let Some(dest) = target_path.clone() else { return; };
+                            let Some(src) = this.active_file.clone() else { return; };
+                            let id_set: HashSet<u64> = line_ids.iter().copied().collect();
+                            let mut moved_pairs = Vec::new();
+                            if let Some(src_buf) = this.buffers.get_mut(&src) {
+                                for l in &src_buf.doc.lines {
+                                    if let EnvLine::Pair { id, key, value, .. } = l {
+                                        if id_set.contains(id) {
+                                            moved_pairs.push((key.clone(), value.clone()));
+                                        }
+                                    }
+                                }
+                                if is_move {
+                                    src_buf.doc.lines.retain(|l| !matches!(l, EnvLine::Pair { id, .. } if id_set.contains(id)));
+                                    src_buf.selected_ids.clear();
+                                    src_buf.dirty = true;
+                                    let snap = src_buf.doc.lines.clone();
+                                    src_buf.undo.push(snap);
+                                }
+                            }
+                            if let Some(dest_buf) = this.buffers.get_mut(&dest) {
+                                for (k, v) in moved_pairs {
+                                    dest_buf.doc.upsert_pair(k, v);
+                                }
+                                dest_buf.dirty = true;
+                                let snap = dest_buf.doc.lines.clone();
+                                dest_buf.undo.push(snap);
+                            }
+                            this.sync_row_inputs(&src, window, cx);
+                            this.sync_row_inputs(&dest, window, cx);
+                            this.modal = ActiveModal::None;
+                            cx.notify();
+                        }))
+                        .child(action_lbl),
+                ),
+        )
+}
+
+fn render_file_modal(
+    view: &WorkspaceView,
+    title: String,
+    confirm_label: &'static str,
+    create_root: Option<PathBuf>,
+    rename_old: Option<PathBuf>,
+    cx: &mut Context<WorkspaceView>,
+) -> impl IntoElement {
+    v_flex()
+        .w(px(380.0))
+        .bg(EnvyColors::bg_surface())
+        .border_1()
+        .border_color(EnvyColors::border_strong())
+        .rounded(px(12.0))
+        .overflow_hidden()
+        .child(
+            h_flex()
+                .w_full()
+                .h(px(46.0))
+                .px(px(16.0))
+                .justify_between()
+                .items_center()
+                .border_b_1()
+                .border_color(EnvyColors::border_subtle())
+                .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(EnvyColors::text_primary()).child(title))
+                .child(
+                    div()
+                        .id("close-file-modal")
+                        .cursor_pointer()
+                        .text_color(EnvyColors::text_muted())
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.modal = ActiveModal::None;
+                            cx.notify();
+                        }))
+                        .child(IconName::X),
+                ),
+        )
+        .child(div().p(px(16.0)).child(Input::new(&view.modal_input)))
+        .child(
+            h_flex()
+                .w_full()
+                .h(px(48.0))
+                .px(px(16.0))
+                .justify_end()
+                .items_center()
+                .gap(px(8.0))
+                .border_t_1()
+                .border_color(EnvyColors::border_subtle())
+                .child(
+                    div()
+                        .id("cancel-file-modal")
+                        .px(px(12.0))
+                        .py(px(6.0))
+                        .rounded(px(6.0))
+                        .border_1()
+                        .border_color(EnvyColors::border_subtle())
+                        .text_xs()
+                        .text_color(EnvyColors::text_secondary())
+                        .cursor_pointer()
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.modal = ActiveModal::None;
+                            cx.notify();
+                        }))
+                        .child("Cancel"),
+                )
+                .child(
+                    div()
+                        .id("confirm-file-modal")
+                        .px(px(14.0))
+                        .py(px(6.0))
+                        .rounded(px(6.0))
+                        .bg(EnvyColors::accent_white())
+                        .text_xs()
+                        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                        .text_color(EnvyColors::accent_ink())
+                        .cursor_pointer()
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            let name = this.modal_input.read(cx).value().to_string();
+                            if let Some(root) = &create_root {
+                                match env_file::create_env_file(root, &name) {
+                                    Ok(new_path) => {
+                                        this.active_file = Some(new_path);
+                                        this.modal = ActiveModal::None;
+                                        this.refresh_workspace(window, cx);
+                                    }
+                                    Err(e) => {
+                                        this.status_message = Some(format!("Create failed: {e}"));
+                                    }
+                                }
+                            } else if let Some(old) = &rename_old {
+                                match env_file::rename_env_file(old, &name) {
+                                    Ok(new_path) => {
+                                        this.ref_store.rename_file(old, &new_path);
+                                        let _ = this.ref_store.save();
+                                        if this.active_file.as_ref() == Some(old) {
+                                            this.active_file = Some(new_path);
+                                        }
+                                        this.modal = ActiveModal::None;
+                                        this.refresh_workspace(window, cx);
+                                    }
+                                    Err(e) => {
+                                        this.status_message = Some(format!("Rename failed: {e}"));
+                                    }
+                                }
+                            }
+                            cx.notify();
+                        }))
+                        .child(confirm_label),
+                ),
+        )
+}
+
+fn render_delete_modal(target: DeleteTarget, cx: &mut Context<WorkspaceView>) -> impl IntoElement {
+    let (title, body, btn_lbl) = match &target {
+        DeleteTarget::SingleVar { key, .. } => (
+            format!("Delete {key}?"),
+            format!("This will remove variable {key} from the active .env file."),
+            "Delete Variable",
+        ),
+        DeleteTarget::BulkVars { line_ids } => (
+            format!("Delete {} variable(s)?", line_ids.len()),
+            format!("This will remove {} selected variable(s) from the active .env file.", line_ids.len()),
+            "Delete Selected",
+        ),
+        DeleteTarget::EnvFile { filename, path } => (
+            format!("Delete {filename}?"),
+            format!("This will permanently remove {} from disk. This action cannot be undone.", path.display()),
+            "Delete File",
+        ),
+    };
+
+    v_flex()
+        .w(px(400.0))
+        .bg(EnvyColors::bg_surface())
+        .border_1()
+        .border_color(EnvyColors::border_strong())
+        .rounded(px(12.0))
+        .overflow_hidden()
+        .child(
+            h_flex()
+                .w_full()
+                .h(px(48.0))
+                .px(px(16.0))
+                .justify_between()
+                .items_center()
+                .border_b_1()
+                .border_color(EnvyColors::border_subtle())
+                .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(EnvyColors::text_primary()).child(title))
+                .child(
+                    div()
+                        .id("close-del-modal")
+                        .cursor_pointer()
+                        .text_color(EnvyColors::text_muted())
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.modal = ActiveModal::None;
+                            cx.notify();
+                        }))
+                        .child(IconName::X),
+                ),
+        )
+        .child(
+            div()
+                .p(px(16.0))
+                .text_xs()
+                .text_color(EnvyColors::text_secondary())
+                .child(body),
+        )
+        .child(
+            h_flex()
+                .w_full()
+                .h(px(48.0))
+                .px(px(16.0))
+                .justify_end()
+                .items_center()
+                .gap(px(8.0))
+                .border_t_1()
+                .border_color(EnvyColors::border_subtle())
+                .child(
+                    div()
+                        .id("cancel-del")
+                        .px(px(12.0))
+                        .py(px(6.0))
+                        .rounded(px(6.0))
+                        .border_1()
+                        .border_color(EnvyColors::border_subtle())
+                        .text_xs()
+                        .text_color(EnvyColors::text_secondary())
+                        .cursor_pointer()
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.modal = ActiveModal::None;
+                            cx.notify();
+                        }))
+                        .child("Cancel"),
+                )
+                .child(
+                    div()
+                        .id("confirm-del")
+                        .px(px(14.0))
+                        .py(px(6.0))
+                        .rounded(px(6.0))
+                        .bg(EnvyColors::danger())
+                        .text_xs()
+                        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                        .text_color(EnvyColors::text_primary())
+                        .cursor_pointer()
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.execute_delete(target.clone(), window, cx);
+                        }))
+                        .child(btn_lbl),
+                ),
+        )
+}
