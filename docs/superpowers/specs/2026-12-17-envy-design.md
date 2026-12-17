@@ -108,10 +108,12 @@ Handles in-memory Undo/Redo and persistent per-file Version History.
 ### 3.5 `references` (`src/references.rs`)
 Manages symbolic variable references (`$VAR_NAME`) while keeping `.env*` files on disk standard and concrete.
 - **Persistence:** `~/.config/envy/references.json` maps `(file_path, key)` → `reference_expr` (e.g. `"$COMMON_DB_SECRET"`).
-- **Resolution:** Resolves `$VAR_NAME` (and `${VAR_NAME}`) by checking:
+- **Resolution & Literal Fallback:** Resolves `$VAR_NAME` (and `${VAR_NAME}`) by checking:
   1. Variables in the same `.env*` file, then
   2. Variables across other scanned `.env*` files in the workspace.
+  - **Literal fallback:** If a `$...` value does **not** match any known variable in the workspace (e.g. a bcrypt hash `$2y$10$...` or literal `$foo`), it is treated as a plain literal value rather than a reference.
   - Guards against circular references (`A -> B -> A`) with a clear error/warning.
+- **Autocomplete Dropdown:** Typing `$` inside any Value input opens a keyboard-navigable autocomplete dropdown (`↑`/`↓`, `Enter` to insert, `Esc` to dismiss) listing matching variables and their source (`project / .env`).
 - **Disk Sync & Refresh:**
   - When a file is saved (`Cmd+S`), any referencing keys write their **resolved concrete value** to the `.env*` file on disk, while the app UI continues to display `$COMMON_DB_SECRET` with a `ref` badge.
   - Clicking **Refresh** in the topbar re-scans all configured roots AND re-evaluates all stored references, updating any `.env*` files on disk whose resolved values changed (and recording a Version History snapshot for each updated file).

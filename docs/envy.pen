@@ -3556,6 +3556,249 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "sks6z",
+          "x": 1340,
+          "y": 1210,
+          "name": "Envy — Reference Autocomplete",
+          "width": 540,
+          "height": 250,
+          "stroke": "$border-subtle",
+          "strokeWidth": 1,
+          "fill": "$bg-app",
+          "cornerRadius": 12,
+          "layout": "vertical",
+          "gap": 6,
+          "padding": 20,
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "cCEuZ",
+              "name": "Active Ref Row",
+              "width": "fill_container",
+              "height": 38,
+              "gap": 10,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Lm8Gr",
+                  "name": "Key Input",
+                  "width": 160,
+                  "height": 36,
+                  "stroke": "$border-subtle",
+                  "strokeWidth": 1,
+                  "fill": "$bg-surface",
+                  "cornerRadius": 6,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "eM2QF",
+                      "name": "Key",
+                      "fill": "$text-primary",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "DB_SECRET"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Cfv97",
+                  "name": "Value Input Focused",
+                  "width": "fill_container",
+                  "height": 36,
+                  "stroke": "$border-strong",
+                  "strokeWidth": 1,
+                  "fill": "$bg-surface",
+                  "cornerRadius": 6,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wmZ91",
+                      "name": "Typed",
+                      "fill": "$text-primary",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "$COM|"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Tsnda",
+              "name": "Autocomplete Dropdown",
+              "width": "fill_container",
+              "stroke": "$border-strong",
+              "strokeWidth": 1,
+              "fill": "$bg-surface",
+              "cornerRadius": 8,
+              "layout": "vertical",
+              "gap": 2,
+              "padding": 6,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "kS5gY",
+                  "name": "Option $COMMON_DB_SECRET",
+                  "width": "fill_container",
+                  "height": 32,
+                  "fill": "$bg-elevated",
+                  "cornerRadius": 5,
+                  "padding": [
+                    0,
+                    10
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "X2LAd",
+                      "name": "Var",
+                      "fill": "$text-primary",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "$COMMON_DB_SECRET"
+                    },
+                    {
+                      "type": "text",
+                      "id": "p8ClDd",
+                      "name": "Src",
+                      "fill": "$text-muted",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 10,
+                      "fontWeight": "normal",
+                      "content": "api-gateway / .env"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zT3cr",
+                  "name": "Option $COMMON_REDIS_URL",
+                  "width": "fill_container",
+                  "height": 32,
+                  "fill": "#00000000",
+                  "cornerRadius": 5,
+                  "padding": [
+                    0,
+                    10
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Zep7p",
+                      "name": "Var",
+                      "fill": "$text-secondary",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 12,
+                      "fontWeight": "400",
+                      "content": "$COMMON_REDIS_URL"
+                    },
+                    {
+                      "type": "text",
+                      "id": "fqPfN",
+                      "name": "Src",
+                      "fill": "$text-muted",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 10,
+                      "fontWeight": "normal",
+                      "content": "api-gateway / .env"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "a2gAV",
+                  "name": "Option $COMPOSE_PROJECT_NAME",
+                  "width": "fill_container",
+                  "height": 32,
+                  "fill": "#00000000",
+                  "cornerRadius": 5,
+                  "padding": [
+                    0,
+                    10
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Vtgsr",
+                      "name": "Var",
+                      "fill": "$text-secondary",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 12,
+                      "fontWeight": "400",
+                      "content": "$COMPOSE_PROJECT_NAME"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ez5kW",
+                      "name": "Src",
+                      "fill": "$text-muted",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 10,
+                      "fontWeight": "normal",
+                      "content": "envy / .env.local"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GBuyg",
+                  "name": "Dropdown Hint",
+                  "width": "fill_container",
+                  "height": 24,
+                  "stroke": "$border-subtle",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "padding": [
+                    4,
+                    10,
+                    0,
+                    10
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "a1tkwE",
+                      "name": "Hint L",
+                      "fill": "$text-muted",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 10,
+                      "fontWeight": "normal",
+                      "content": "↑↓ navigate · ↵ select · Esc literal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }
