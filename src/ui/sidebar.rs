@@ -245,28 +245,36 @@ pub fn render_sidebar(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> 
         .bg(EnvyColors::bg_surface())
         .border_r_1()
         .border_color(EnvyColors::border_subtle())
-        .p(px(12.0))
-        .gap(px(12.0))
-        .child(
-            h_flex()
-                .w_full()
-                .items_center()
-                .gap(px(6.0))
-                .child(div().flex_1().child(Input::new(&view.filter_input))),
-        )
         .child(
             v_flex()
-                .id("sidebar-scroll")
                 .flex_1()
                 .w_full()
-                .overflow_y_scroll()
-                .gap(px(10.0))
-                .children(proj_elements),
+                .overflow_hidden()
+                .p(px(12.0))
+                .gap(px(12.0))
+                .child(
+                    h_flex()
+                        .w_full()
+                        .items_center()
+                        .gap(px(6.0))
+                        .child(div().flex_1().child(Input::new(&view.filter_input))),
+                )
+                .child(
+                    v_flex()
+                        .id("sidebar-scroll")
+                        .flex_1()
+                        .w_full()
+                        .overflow_y_scroll()
+                        .gap(px(10.0))
+                        .children(proj_elements),
+                ),
         )
         .child(
             h_flex()
                 .w_full()
-                .pt(px(8.0))
+                .h(px(32.0))
+                .px(px(12.0))
+                .items_center()
                 .border_t_1()
                 .border_color(EnvyColors::border_subtle())
                 .child(
