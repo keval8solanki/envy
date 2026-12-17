@@ -4,6 +4,7 @@ use crate::env_file::EnvLine;
 use crate::settings::{self, AppSettings};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::input::{Input, Textarea};
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
@@ -88,6 +89,7 @@ fn render_settings_modal(
                         .cursor_pointer()
                         .text_xs()
                         .text_color(EnvyColors::text_secondary())
+                        .tooltip(|window, cx| Tooltip::new("Remove root").build(window, cx))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             if let ActiveModal::Settings { roots_text, .. } = &mut this.modal {
                                 if roots_text.len() > 1 {
@@ -124,6 +126,7 @@ fn render_settings_modal(
                         .id("close-settings")
                         .cursor_pointer()
                         .text_color(EnvyColors::text_muted())
+                        .tooltip(|window, cx| Tooltip::new("Close").build(window, cx))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.modal = ActiveModal::None;
                             cx.notify();
@@ -364,6 +367,7 @@ fn render_transfer_modal(
                         .id("close-xfer")
                         .cursor_pointer()
                         .text_color(EnvyColors::text_muted())
+                        .tooltip(|window, cx| Tooltip::new("Close").build(window, cx))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.modal = ActiveModal::None;
                             cx.notify();
@@ -526,6 +530,7 @@ fn render_file_modal(
                         .id("close-file-modal")
                         .cursor_pointer()
                         .text_color(EnvyColors::text_muted())
+                        .tooltip(|window, cx| Tooltip::new("Close").build(window, cx))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.modal = ActiveModal::None;
                             cx.notify();
@@ -641,6 +646,7 @@ fn render_delete_modal(target: DeleteTarget, cx: &mut Context<WorkspaceView>) ->
                         .id("close-del-modal")
                         .cursor_pointer()
                         .text_color(EnvyColors::text_muted())
+                        .tooltip(|window, cx| Tooltip::new("Close").build(window, cx))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.modal = ActiveModal::None;
                             cx.notify();

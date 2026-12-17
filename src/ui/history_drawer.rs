@@ -3,6 +3,7 @@ use super::WorkspaceView;
 use crate::env_file::EnvDocument;
 use crate::history::{self, DiffOp};
 use gpui_kit::assets::IconName;
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
@@ -31,6 +32,7 @@ pub fn render_history_drawer(view: &WorkspaceView, cx: &mut Context<WorkspaceVie
                 .text_xs()
                 .text_color(EnvyColors::text_muted())
                 .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                .tooltip(|window, cx| Tooltip::new("Close History").build(window, cx))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.show_history = false;
                     cx.notify();
@@ -197,9 +199,12 @@ fn render_diff_card(
                     el.child(
                         div()
                             .id(("restore-ver", idx))
-                            .px(px(7.0))
-                            .py(px(2.0))
-                            .rounded(px(4.0))
+                            .w(px(24.0))
+                            .h(px(24.0))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .rounded(px(5.0))
                             .bg(EnvyColors::bg_surface())
                             .border_1()
                             .border_color(EnvyColors::border_subtle())
@@ -207,6 +212,7 @@ fn render_diff_card(
                             .text_color(EnvyColors::text_secondary())
                             .cursor_pointer()
                             .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .tooltip(|window, cx| Tooltip::new("Restore this version").build(window, cx))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 if let Some(fp) = this.active_file.clone() {
                                     let new_doc = EnvDocument::parse(fp.clone(), &content);
@@ -220,7 +226,7 @@ fn render_diff_card(
                                     cx.notify();
                                 }
                             }))
-                            .child("Restore"),
+                            .child(IconName::RotateCcw),
                     )
                 }),
         )

@@ -13,6 +13,7 @@ use crate::updater::{self, ReleaseInfo};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::component::spinner::Spinner;
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{ActiveTheme, Sizable, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
@@ -921,6 +922,7 @@ impl Render for WorkspaceView {
                 .text_color(EnvyColors::text_secondary())
                 .cursor_pointer()
                 .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                .tooltip(|window, cx| Tooltip::new("Check for Updates").build(window, cx))
                 .on_click(cx.listener(|this, _, window, cx| this.check_for_updates(window, cx)))
                 .child(IconName::Download)
                 .into_any_element(),
@@ -934,6 +936,7 @@ impl Render for WorkspaceView {
                 .rounded(px(6.0))
                 .border_1()
                 .border_color(EnvyColors::border_subtle())
+                .tooltip(|window, cx| Tooltip::new("Checking for Updates...").build(window, cx))
                 .child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
                 .into_any_element(),
             UpdateState::UpToDate => div()
@@ -950,6 +953,7 @@ impl Render for WorkspaceView {
                 .text_color(EnvyColors::diff_add())
                 .cursor_pointer()
                 .hover(|s| s.bg(EnvyColors::bg_hover()))
+                .tooltip(|window, cx| Tooltip::new("Up to date · Check again").build(window, cx))
                 .on_click(cx.listener(|this, _, window, cx| this.check_for_updates(window, cx)))
                 .child(IconName::Check)
                 .into_any_element(),
@@ -967,6 +971,7 @@ impl Render for WorkspaceView {
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                     .text_color(EnvyColors::accent_ink())
                     .cursor_pointer()
+                    .tooltip(|window, cx| Tooltip::new("Download Update").build(window, cx))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.download_update(info_cl.clone(), window, cx);
                     }))
@@ -985,6 +990,7 @@ impl Render for WorkspaceView {
                 .border_1()
                 .border_color(EnvyColors::border_strong())
                 .bg(EnvyColors::bg_elevated())
+                .tooltip(|window, cx| Tooltip::new("Downloading Update...").build(window, cx))
                 .child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
                 .into_any_element(),
             UpdateState::ReadyToRestart(dmg) => {
@@ -1001,6 +1007,7 @@ impl Render for WorkspaceView {
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                     .text_color(EnvyColors::accent_ink())
                     .cursor_pointer()
+                    .tooltip(|window, cx| Tooltip::new("Install & Restart App").build(window, cx))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.restart_to_update(dmg_cl.clone(), cx);
                     }))
@@ -1024,6 +1031,7 @@ impl Render for WorkspaceView {
                     .text_xs()
                     .text_color(EnvyColors::danger())
                     .cursor_pointer()
+                    .tooltip(|window, cx| Tooltip::new("Update Failed · Retry").build(window, cx))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.status_message = Some(err_hint.clone());
                         this.check_for_updates(window, cx);
@@ -1074,6 +1082,7 @@ impl Render for WorkspaceView {
                             .text_color(EnvyColors::text_secondary())
                             .cursor_pointer()
                             .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .tooltip(|window, cx| Tooltip::new("Refresh & Sync References").build(window, cx))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.refresh_workspace(window, cx);
                             }))
@@ -1111,6 +1120,7 @@ impl Render for WorkspaceView {
                             })
                             .cursor_pointer()
                             .hover(|s| s.bg(EnvyColors::bg_hover()))
+                            .tooltip(|window, cx| Tooltip::new("Version History").build(window, cx))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.show_history = !this.show_history;
                                 cx.notify();
@@ -1132,6 +1142,7 @@ impl Render for WorkspaceView {
                             .text_color(EnvyColors::text_secondary())
                             .cursor_pointer()
                             .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .tooltip(|window, cx| Tooltip::new("Settings").build(window, cx))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 let ignore = this.ignore_text.clone();
                                 let include = this.include_text.clone();

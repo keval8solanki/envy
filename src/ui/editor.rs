@@ -3,6 +3,7 @@ use super::{ActiveModal, DeleteTarget, WorkspaceView};
 use crate::env_file::EnvLine;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::input::Input;
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
@@ -204,6 +205,7 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
                             .cursor_pointer()
                             .text_color(EnvyColors::text_secondary())
                             .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .tooltip(|window, cx| Tooltip::new("Copy selected").build(window, cx))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.copy_pairs_to_clipboard(&sel_copy, cx);
                             }))
@@ -221,6 +223,7 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
                             .cursor_pointer()
                             .text_color(EnvyColors::text_secondary())
                             .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .tooltip(|window, cx| Tooltip::new("Move selected").build(window, cx))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.modal = ActiveModal::Transfer {
                                     line_ids: sel_move.clone(),
@@ -243,6 +246,7 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
                             .cursor_pointer()
                             .text_color(EnvyColors::danger())
                             .hover(|s| s.bg(EnvyColors::danger_bg()))
+                            .tooltip(|window, cx| Tooltip::new("Delete selected").build(window, cx))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.modal = ActiveModal::DeleteConfirm(DeleteTarget::BulkVars {
                                     line_ids: sel_del.clone(),
@@ -416,6 +420,7 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
                                     .cursor_pointer()
                                     .text_color(EnvyColors::text_muted())
                                     .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                                    .tooltip(|window, cx| Tooltip::new("Copy variable").build(window, cx))
                                     .on_click(cx.listener(move |this, _, _, cx| {
                                         this.copy_pairs_to_clipboard(&[lid], cx);
                                     }))
@@ -433,6 +438,7 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
                                     .cursor_pointer()
                                     .text_color(EnvyColors::text_muted())
                                     .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                                    .tooltip(|window, cx| Tooltip::new("Move variable").build(window, cx))
                                     .on_click(cx.listener(move |this, _, _, cx| {
                                         this.modal = ActiveModal::Transfer {
                                             line_ids: vec![lid],
@@ -455,6 +461,7 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
                                     .cursor_pointer()
                                     .text_color(EnvyColors::danger())
                                     .hover(|s| s.bg(EnvyColors::danger_bg()))
+                                    .tooltip(|window, cx| Tooltip::new("Delete variable").build(window, cx))
                                     .on_click(cx.listener(move |this, _, _, cx| {
                                         this.modal = ActiveModal::DeleteConfirm(DeleteTarget::SingleVar {
                                             line_id: lid,

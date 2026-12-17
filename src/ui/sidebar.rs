@@ -2,6 +2,7 @@ use super::theme::EnvyColors;
 use super::{ActiveModal, DeleteTarget, WorkspaceView};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::input::Input;
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
@@ -95,6 +96,7 @@ pub fn render_sidebar(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> 
                     .text_xs()
                     .text_color(EnvyColors::text_secondary())
                     .hover(|s| s.bg(EnvyColors::bg_elevated()).text_color(EnvyColors::text_primary()))
+                    .tooltip(|window, cx| Tooltip::new("New .env file").build(window, cx))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         cx.stop_propagation();
                         this.modal_input.update(cx, |inp, cx| {
@@ -193,6 +195,7 @@ pub fn render_sidebar(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> 
                                         .text_xs()
                                         .text_color(EnvyColors::text_secondary())
                                         .hover(|s| s.bg(EnvyColors::bg_surface()).text_color(EnvyColors::text_primary()))
+                                        .tooltip(|window, cx| Tooltip::new("Rename file").build(window, cx))
                                         .on_click(cx.listener(move |this, _, window, cx| {
                                             cx.stop_propagation();
                                             this.modal_input.update(cx, |inp, cx| {
@@ -221,6 +224,7 @@ pub fn render_sidebar(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> 
                                         .border_color(EnvyColors::danger_border())
                                         .text_xs()
                                         .text_color(EnvyColors::danger())
+                                        .tooltip(|window, cx| Tooltip::new("Delete file").build(window, cx))
                                         .on_click(cx.listener(move |this, _, _, cx| {
                                             cx.stop_propagation();
                                             this.modal = ActiveModal::DeleteConfirm(DeleteTarget::EnvFile {
