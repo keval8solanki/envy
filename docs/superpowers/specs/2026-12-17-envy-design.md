@@ -11,10 +11,10 @@
 **Envy** is a minimal, modern, black-and-white dark-themed desktop application for managing `.env*` environment files across all repositories and project directories on a user's machine.
 
 ### Core Capabilities
-- **Deep Directory Scanning:** Scans configured root directories (default `~`) on launch and on demand via a **Scan** button, respecting a `.gitignore`-style ignore file.
+- **Deep Directory Scanning & Refresh:** Scans configured root directories (default `~`) on launch and on demand via a **Refresh** button, respecting a `.gitignore`-style ignore file and propagating updated variable references to `.env*` files on disk.
 - **Project-Grouped Navigation:** Groups discovered `.env*` files by project (nearest `.git` root, or immediate parent folder if not a git repository) in a collapsible, searchable sidebar.
 - **File Lifecycle Management:** Create new `.env*` files inside any project, rename existing `.env*` files, and delete `.env*` files with confirmation.
-- **Interactive Key-Value Editor:** Separate `Key` and `Value` inputs per variable, secret masking/reveal toggle, add/delete variable rows, and lossless preservation of comments/blank lines on save.
+- **Variable References (`$VAR_NAME`):** Any variable value can reference another variable (e.g. `DB_SECRET = $COMMON_DB_SECRET`). Envy remembers the reference expression in app metadata while writing the **resolved concrete value** to the `.env*` file on disk. Saving or clicking **Refresh** re-scans directories and propagates updated reference values into all referencing `.env*` files.
 - **Cross-Project Transfer:** Copy or move any key-value pair from one project's `.env*` file to another project's `.env*` file.
 - **Explicit Save, Undo/Redo & Version History:**
   - `Cmd+S` saves changes to disk and records a version snapshot.
@@ -105,7 +105,18 @@ Handles in-memory Undo/Redo and persistent per-file Version History.
   - Recorded on initial load (if no history exists yet) and on every `Cmd+S` save (or restore).
   - Restoring a version loads its parsed lines into the active editor as a new undoable edit (or saves/marks dirty so the user can review and `Cmd+S`, or restores directly with an undo entry).
 
-### 3.5 `ui` (`src/ui/`)
+### 3.5 `references` (`src/references.rs`)
+Manages symbolic variable references (`$VAR_NAME`) while keeping `.env*` files on disk standard and concrete.
+- **Persistence:** `~/.config/envy/references.json` maps `(file_path, key)` → `reference_expr` (e.g. `"$COMMON_DB_SECRET"`).
+- **Resolution:** Resolves `$VAR_NAME` (and `${VAR_NAME}`) by checking:
+  1. Variables in the same `.env*` file, then
+  2. Variables across other scanned `.env*` files in the workspace.
+  - Guards against circular references (`A -> B -> A`) with a clear error/warning.
+- **Disk Sync & Refresh:**
+  - When a file is saved (`Cmd+S`), any referencing keys write their **resolved concrete value** to the `.env*` file on disk, while the app UI continues to display `$COMMON_DB_SECRET` with a `ref` badge.
+  - Clicking **Refresh** in the topbar re-scans all configured roots AND re-evaluates all stored references, updating any `.env*` files on disk whose resolved values changed (and recording a Version History snapshot for each updated file).
+
+### 3.6 `ui` (`src/ui/`)
 GPUI + `gpui-kit` workspace implementing the three-pane design from `docs/envy.pen`:
 - **`AppState` / `WorkspaceView`:** Owns scanned `Vec<ProjectGroup>`, open `EditorBuffer`s (keyed by `PathBuf` so unsaved edits and undo stacks persist when switching files), active file selection, search query, and active modal/drawer state.
 - **Keyboard Bindings:**
@@ -114,7 +125,7 @@ GPUI + `gpui-kit` workspace implementing the three-pane design from `docs/envy.p
   - `Cmd+R`: Redo in active file.
   - `Cmd+K`: Focus sidebar filter input.
 - **Views:**
-  - `Topbar`: `envy` wordmark, root summary, **Scan** button (with scanning spinner/status), **History** drawer toggle, **Settings** button.
+  - `Topbar`: `envy` wordmark, root summary, **Refresh** button (re-scans directories and updates all `$VAR` reference values on disk), **History** drawer toggle, **Settings** button.
   - `Sidebar`: Filter input (`⌘K`), collapsible project sections with `+` (create `.env*` file), `.env*` file rows with dirty dot (`•`) and inline `Rename` / `Delete` icon buttons (shown on active/hovered rows), and scan status footer.
   - `EnvEditor`: Clean header (`project / .env`), `Undo ⌘Z`, `Redo ⌘R`, `+ Variable`, `Save ⌘S`, optional **Bulk Action Bar** when 1+ rows are checked (matching ghost icon buttons for `Copy`, `Move`, red `Delete`), scrollable rows with row selection checkboxes (plus header select-all), separate `Key` and `Value` inputs, and borderless ghost `gpui-kit` icon buttons for `Copy` (copies to clipboard + internal variable clipboard for `Cmd+V` paste), `Move` (opens Transfer Modal), and a **red** `Delete` icon button (triggers confirmation warning), plus footer showing full path, variable count, and dirty state.
   - `HistoryDrawer`: Git-diff style timeline of `VersionEntry` cards showing `+N -M` stats, color-coded `-` (red) / `+` (green) line diffs against the previous version, and a one-click **Restore** button.

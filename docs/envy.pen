@@ -130,7 +130,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "500",
-                          "content": "Scan"
+                          "content": "Refresh"
                         }
                       ]
                     },
@@ -1826,7 +1826,7 @@
                                   "fontFamily": "Geist Mono",
                                   "fontSize": 12,
                                   "fontWeight": "normal",
-                                  "content": "STRIPE_SECRET"
+                                  "content": "DB_SECRET"
                                 }
                               ]
                             },
@@ -1857,7 +1857,32 @@
                                   "fontFamily": "Geist Mono",
                                   "fontSize": 12,
                                   "fontWeight": "normal",
-                                  "content": "sk_live_51N9x..."
+                                  "content": "$COMMON_DB_SECRET"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "C5kUJB",
+                                  "name": "Ref Badge",
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-elevated",
+                                  "cornerRadius": 4,
+                                  "padding": [
+                                    2,
+                                    6
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "GLJ4W",
+                                      "name": "Ref Lbl",
+                                      "fill": "$text-secondary",
+                                      "fontFamily": "Geist Mono",
+                                      "fontSize": 10,
+                                      "fontWeight": "normal",
+                                      "content": "ref"
+                                    }
+                                  ]
                                 }
                               ]
                             },
