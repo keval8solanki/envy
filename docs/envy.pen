@@ -386,9 +386,9 @@
                                       "name": "Sidebar Delete",
                                       "width": 20,
                                       "height": 20,
-                                      "stroke": "$border-subtle",
+                                      "stroke": "$danger-border",
                                       "strokeWidth": 1,
-                                      "fill": "$bg-surface",
+                                      "fill": "$danger-bg",
                                       "cornerRadius": 4,
                                       "justifyContent": "center",
                                       "alignItems": "center",
@@ -399,7 +399,7 @@
                                           "name": "Sidebar Delete Icon",
                                           "width": 11,
                                           "height": 11,
-                                          "stroke": "$text-secondary",
+                                          "stroke": "$danger",
                                           "strokeWidth": 1.5,
                                           "strokeLinecap": "round",
                                           "strokeLinejoin": "round",
@@ -1094,9 +1094,9 @@
                                   "name": "Btn Delete",
                                   "width": 30,
                                   "height": 34,
-                                  "stroke": "$border-subtle",
+                                  "stroke": "$danger-border",
                                   "strokeWidth": 1,
-                                  "fill": "$bg-surface",
+                                  "fill": "$danger-bg",
                                   "cornerRadius": 6,
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -1107,7 +1107,7 @@
                                       "name": "Btn Delete SVG",
                                       "width": 14,
                                       "height": 14,
-                                      "stroke": "$text-secondary",
+                                      "stroke": "$danger",
                                       "strokeWidth": 1.5,
                                       "strokeLinecap": "round",
                                       "strokeLinejoin": "round",
@@ -1284,9 +1284,9 @@
                                   "name": "Btn Delete",
                                   "width": 30,
                                   "height": 34,
-                                  "stroke": "$border-subtle",
+                                  "stroke": "$danger-border",
                                   "strokeWidth": 1,
-                                  "fill": "$bg-surface",
+                                  "fill": "$danger-bg",
                                   "cornerRadius": 6,
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -1297,7 +1297,7 @@
                                       "name": "Btn Delete SVG",
                                       "width": 14,
                                       "height": 14,
-                                      "stroke": "$text-secondary",
+                                      "stroke": "$danger",
                                       "strokeWidth": 1.5,
                                       "strokeLinecap": "round",
                                       "strokeLinejoin": "round",
@@ -1474,9 +1474,9 @@
                                   "name": "Btn Delete",
                                   "width": 30,
                                   "height": 34,
-                                  "stroke": "$border-subtle",
+                                  "stroke": "$danger-border",
                                   "strokeWidth": 1,
-                                  "fill": "$bg-surface",
+                                  "fill": "$danger-bg",
                                   "cornerRadius": 6,
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -1487,7 +1487,7 @@
                                       "name": "Btn Delete SVG",
                                       "width": 14,
                                       "height": 14,
-                                      "stroke": "$text-secondary",
+                                      "stroke": "$danger",
                                       "strokeWidth": 1.5,
                                       "strokeLinecap": "round",
                                       "strokeLinejoin": "round",
@@ -1664,9 +1664,9 @@
                                   "name": "Btn Delete",
                                   "width": 30,
                                   "height": 34,
-                                  "stroke": "$border-subtle",
+                                  "stroke": "$danger-border",
                                   "strokeWidth": 1,
-                                  "fill": "$bg-surface",
+                                  "fill": "$danger-bg",
                                   "cornerRadius": 6,
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -1677,7 +1677,7 @@
                                       "name": "Btn Delete SVG",
                                       "width": 14,
                                       "height": 14,
-                                      "stroke": "$text-secondary",
+                                      "stroke": "$danger",
                                       "strokeWidth": 1.5,
                                       "strokeLinecap": "round",
                                       "strokeLinejoin": "round",
@@ -1854,9 +1854,9 @@
                                   "name": "Btn Delete",
                                   "width": 30,
                                   "height": 34,
-                                  "stroke": "$border-subtle",
+                                  "stroke": "$danger-border",
                                   "strokeWidth": 1,
-                                  "fill": "$bg-surface",
+                                  "fill": "$danger-bg",
                                   "cornerRadius": 6,
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -1867,7 +1867,7 @@
                                       "name": "Btn Delete SVG",
                                       "width": 14,
                                       "height": 14,
-                                      "stroke": "$text-secondary",
+                                      "stroke": "$danger",
                                       "strokeWidth": 1.5,
                                       "strokeLinecap": "round",
                                       "strokeLinejoin": "round",
@@ -2979,6 +2979,153 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "UxDLg",
+          "x": 1340,
+          "y": 980,
+          "name": "Envy — Delete Confirmation",
+          "width": 400,
+          "height": 190,
+          "stroke": "$border-strong",
+          "strokeWidth": 1,
+          "fill": "$bg-surface",
+          "cornerRadius": 12,
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "R0SKcg",
+              "name": "Delete Header",
+              "width": "fill_container",
+              "height": 48,
+              "stroke": "$border-subtle",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "htTaE",
+                  "name": "Title",
+                  "fill": "$text-primary",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "content": "Delete .env.local?"
+                },
+                {
+                  "type": "text",
+                  "id": "GbCFK",
+                  "name": "Close",
+                  "fill": "$text-muted",
+                  "fontFamily": "Inter",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "content": "×"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "JgSTW",
+              "name": "Delete Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 6,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "GRZUP",
+                  "name": "Warning Text",
+                  "width": "fill_container",
+                  "fill": "$text-secondary",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal",
+                  "content": "This will permanently remove ~/Projects/envy/.env.local from disk. This action cannot be undone.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "y6Zob",
+              "name": "Delete Footer",
+              "width": "fill_container",
+              "height": 48,
+              "stroke": "$border-subtle",
+              "strokeWidth": {
+                "top": 1
+              },
+              "gap": 8,
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "end",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "DsE1M",
+                  "name": "Cancel Delete",
+                  "stroke": "$border-subtle",
+                  "strokeWidth": 1,
+                  "cornerRadius": 6,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "j0jvh",
+                      "name": "Lbl",
+                      "fill": "$text-secondary",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "Cancel"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "MAvoH",
+                  "name": "Confirm Delete",
+                  "fill": "$danger",
+                  "cornerRadius": 6,
+                  "padding": [
+                    6,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Q6jX4d",
+                      "name": "Lbl",
+                      "fill": "$text-primary",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Delete File"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }
@@ -3027,6 +3174,18 @@
     "accent-ink": {
       "type": "color",
       "value": "#09090B"
+    },
+    "danger": {
+      "type": "color",
+      "value": "#EF4444"
+    },
+    "danger-bg": {
+      "type": "color",
+      "value": "#1C1012"
+    },
+    "danger-border": {
+      "type": "color",
+      "value": "#451A1E"
     }
   },
   "fileToken": "b7a56499-c72c-403f-8d80-ae6d6f655e67"
