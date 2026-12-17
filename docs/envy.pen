@@ -3799,6 +3799,35 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "Zntoc",
+          "x": 1340,
+          "y": 1500,
+          "name": "Envy — App Icon",
+          "width": 1024,
+          "height": 1024,
+          "stroke": "#27272A",
+          "strokeWidth": 16,
+          "fill": "#09090B",
+          "cornerRadius": 224,
+          "layout": "vertical",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "j0XLSr",
+              "name": "Icon Monogram",
+              "fill": "#FAFAFA",
+              "fontFamily": "Geist Mono",
+              "fontSize": 320,
+              "fontWeight": "700",
+              "content": ".env"
+            }
+          ]
         }
       ]
     }
