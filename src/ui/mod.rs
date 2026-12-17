@@ -10,6 +10,7 @@ use crate::references::{self, ReferenceCandidate, ReferenceStore};
 use crate::scanner::{self, ProjectGroup};
 use crate::settings::{self, AppSettings, SettingsStore};
 use crate::updater::{self, ReleaseInfo};
+use gpui_kit::assets::IconName;
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::component::spinner::Spinner;
 use gpui_kit::component::{ActiveTheme, Sizable, h_flex, v_flex};
@@ -908,48 +909,58 @@ impl Render for WorkspaceView {
         let update_btn = match &self.update_state {
             UpdateState::Idle => div()
                 .id("btn-update")
-                .px(px(10.0))
-                .py(px(5.0))
+                .w(px(28.0))
+                .h(px(28.0))
+                .flex()
+                .items_center()
+                .justify_center()
                 .rounded(px(6.0))
                 .border_1()
                 .border_color(EnvyColors::border_subtle())
                 .text_xs()
                 .text_color(EnvyColors::text_secondary())
                 .cursor_pointer()
-                .hover(|s| s.bg(EnvyColors::bg_hover()))
+                .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
                 .on_click(cx.listener(|this, _, window, cx| this.check_for_updates(window, cx)))
-                .child("Check Update")
+                .child(IconName::Download)
                 .into_any_element(),
             UpdateState::Checking => div()
                 .id("btn-update")
-                .px(px(10.0))
-                .py(px(5.0))
+                .w(px(28.0))
+                .h(px(28.0))
+                .flex()
+                .items_center()
+                .justify_center()
                 .rounded(px(6.0))
                 .border_1()
                 .border_color(EnvyColors::border_subtle())
-                .text_xs()
-                .text_color(EnvyColors::text_muted())
-                .child("Checking...")
+                .child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
                 .into_any_element(),
             UpdateState::UpToDate => div()
                 .id("btn-update")
-                .px(px(10.0))
-                .py(px(5.0))
+                .w(px(28.0))
+                .h(px(28.0))
+                .flex()
+                .items_center()
+                .justify_center()
                 .rounded(px(6.0))
                 .border_1()
                 .border_color(EnvyColors::border_subtle())
                 .text_xs()
-                .text_color(EnvyColors::text_muted())
+                .text_color(EnvyColors::diff_add())
                 .cursor_pointer()
+                .hover(|s| s.bg(EnvyColors::bg_hover()))
                 .on_click(cx.listener(|this, _, window, cx| this.check_for_updates(window, cx)))
-                .child(format!("Up to date (v{})", env!("CARGO_PKG_VERSION")))
+                .child(IconName::Check)
                 .into_any_element(),
             UpdateState::Available(info) => {
                 let info_cl = info.clone();
-                div()
+                h_flex()
                     .id("btn-update")
                     .px(px(10.0))
-                    .py(px(5.0))
+                    .h(px(28.0))
+                    .gap(px(6.0))
+                    .items_center()
                     .rounded(px(6.0))
                     .bg(EnvyColors::accent_white())
                     .text_xs()
@@ -959,27 +970,31 @@ impl Render for WorkspaceView {
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.download_update(info_cl.clone(), window, cx);
                     }))
-                    .child(format!("Download {}", info.version))
+                    .child(IconName::Download)
+                    .child(format!("Update {}", info.version))
                     .into_any_element()
             }
-            UpdateState::Downloading(ver) => div()
+            UpdateState::Downloading(_) => div()
                 .id("btn-update")
-                .px(px(10.0))
-                .py(px(5.0))
+                .w(px(28.0))
+                .h(px(28.0))
+                .flex()
+                .items_center()
+                .justify_center()
                 .rounded(px(6.0))
                 .border_1()
                 .border_color(EnvyColors::border_strong())
                 .bg(EnvyColors::bg_elevated())
-                .text_xs()
-                .text_color(EnvyColors::text_primary())
-                .child(format!("Downloading {ver}..."))
+                .child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
                 .into_any_element(),
             UpdateState::ReadyToRestart(dmg) => {
                 let dmg_cl = dmg.clone();
-                div()
+                h_flex()
                     .id("btn-update")
                     .px(px(10.0))
-                    .py(px(5.0))
+                    .h(px(28.0))
+                    .gap(px(6.0))
+                    .items_center()
                     .rounded(px(6.0))
                     .bg(EnvyColors::accent_white())
                     .text_xs()
@@ -989,6 +1004,7 @@ impl Render for WorkspaceView {
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.restart_to_update(dmg_cl.clone(), cx);
                     }))
+                    .child(IconName::RotateCcw)
                     .child("Restart to Update")
                     .into_any_element()
             }
@@ -996,8 +1012,11 @@ impl Render for WorkspaceView {
                 let err_hint = msg.clone();
                 div()
                     .id("btn-update")
-                    .px(px(10.0))
-                    .py(px(5.0))
+                    .w(px(28.0))
+                    .h(px(28.0))
+                    .flex()
+                    .items_center()
+                    .justify_center()
                     .rounded(px(6.0))
                     .bg(EnvyColors::danger_bg())
                     .border_1()
@@ -1009,7 +1028,7 @@ impl Render for WorkspaceView {
                         this.status_message = Some(err_hint.clone());
                         this.check_for_updates(window, cx);
                     }))
-                    .child("Update Failed · Retry")
+                    .child(IconName::CircleAlert)
                     .into_any_element()
             }
         };
@@ -1037,36 +1056,41 @@ impl Render for WorkspaceView {
             )
             .child(
                 h_flex()
-                    .gap(px(8.0))
+                    .gap(px(6.0))
                     .items_center()
                     .child(update_btn)
                     .child(
-                        h_flex()
+                        div()
                             .id("btn-refresh")
-                            .px(px(10.0))
-                            .py(px(5.0))
-                            .gap(px(6.0))
+                            .w(px(28.0))
+                            .h(px(28.0))
+                            .flex()
                             .items_center()
+                            .justify_center()
                             .rounded(px(6.0))
                             .border_1()
                             .border_color(EnvyColors::border_subtle())
                             .text_xs()
                             .text_color(EnvyColors::text_secondary())
                             .cursor_pointer()
-                            .hover(|s| s.bg(EnvyColors::bg_hover()))
+                            .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.refresh_workspace(window, cx);
                             }))
-                            .when(self.is_scanning, |el| {
-                                el.child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
-                            })
-                            .child("Refresh"),
+                            .child(if self.is_scanning {
+                                Spinner::new().xsmall().color(EnvyColors::text_primary()).into_any_element()
+                            } else {
+                                IconName::RefreshCw.into_any_element()
+                            }),
                     )
                     .child(
                         div()
                             .id("btn-history")
-                            .px(px(10.0))
-                            .py(px(5.0))
+                            .w(px(28.0))
+                            .h(px(28.0))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .rounded(px(6.0))
                             .border_1()
                             .border_color(if self.show_history {
@@ -1086,24 +1110,28 @@ impl Render for WorkspaceView {
                                 EnvyColors::text_secondary()
                             })
                             .cursor_pointer()
+                            .hover(|s| s.bg(EnvyColors::bg_hover()))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.show_history = !this.show_history;
                                 cx.notify();
                             }))
-                            .child("History"),
+                            .child(IconName::Clock),
                     )
                     .child(
                         div()
                             .id("btn-settings")
-                            .px(px(10.0))
-                            .py(px(5.0))
+                            .w(px(28.0))
+                            .h(px(28.0))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .rounded(px(6.0))
                             .border_1()
                             .border_color(EnvyColors::border_subtle())
                             .text_xs()
                             .text_color(EnvyColors::text_secondary())
                             .cursor_pointer()
-                            .hover(|s| s.bg(EnvyColors::bg_hover()))
+                            .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 let ignore = this.ignore_text.clone();
                                 let include = this.include_text.clone();
@@ -1124,7 +1152,7 @@ impl Render for WorkspaceView {
                                 };
                                 cx.notify();
                             }))
-                            .child("Settings"),
+                            .child(IconName::Settings),
                     ),
             );
 
