@@ -1155,8 +1155,8 @@ impl Render for WorkspaceView {
                 el.child(
                     div()
                         .absolute()
-                        .bottom(px(44.0))
-                        .right(px(20.0))
+                        .bottom(px(16.0))
+                        .right(px(16.0))
                         .px(px(12.0))
                         .py(px(8.0))
                         .rounded(px(8.0))
