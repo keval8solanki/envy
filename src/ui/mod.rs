@@ -979,20 +979,23 @@ impl Render for WorkspaceView {
                     .child(format!("Update {}", info.version))
                     .into_any_element()
             }
-            UpdateState::Downloading(_) => div()
-                .id("btn-update")
-                .w(px(28.0))
-                .h(px(28.0))
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(6.0))
-                .border_1()
-                .border_color(EnvyColors::border_strong())
-                .bg(EnvyColors::bg_elevated())
-                .tooltip(|window, cx| Tooltip::new("Downloading Update...").build(window, cx))
-                .child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
-                .into_any_element(),
+            UpdateState::Downloading(ver) => {
+                let dl_tip = format!("Downloading {ver}...");
+                div()
+                    .id("btn-update")
+                    .w(px(28.0))
+                    .h(px(28.0))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(6.0))
+                    .border_1()
+                    .border_color(EnvyColors::border_strong())
+                    .bg(EnvyColors::bg_elevated())
+                    .tooltip(move |window, cx| Tooltip::new(dl_tip.clone()).build(window, cx))
+                    .child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
+                    .into_any_element()
+            }
             UpdateState::ReadyToRestart(dmg) => {
                 let dmg_cl = dmg.clone();
                 h_flex()
