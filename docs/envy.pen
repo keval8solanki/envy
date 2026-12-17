@@ -629,118 +629,125 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "Pqjxb",
+                      "id": "PgMzt",
                       "name": "Editor Header",
                       "width": "fill_container",
+                      "height": 64,
                       "stroke": "$border-subtle",
                       "strokeWidth": {
                         "bottom": 1
                       },
                       "padding": [
-                        12,
-                        20
+                        0,
+                        24
                       ],
                       "justifyContent": "space_between",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "Vs2Hp",
+                          "id": "Iw7XJ",
                           "name": "File Meta",
                           "layout": "vertical",
-                          "gap": 2,
+                          "gap": 3,
                           "children": [
                             {
-                              "type": "text",
-                              "id": "qzS2N",
-                              "name": "Breadcrumb",
-                              "fill": "$text-primary",
-                              "fontFamily": "Inter",
-                              "fontSize": 14,
-                              "fontWeight": "600",
-                              "content": "envy / .env"
+                              "type": "frame",
+                              "id": "sbIzF",
+                              "name": "Title Row",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "EciXR",
+                                  "name": "Breadcrumb",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontWeight": "600",
+                                  "content": "envy / .env"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "gkShB",
+                                  "name": "Btn Rename File",
+                                  "width": 24,
+                                  "height": 24,
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-surface",
+                                  "cornerRadius": 5,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "path",
+                                      "id": "NYDbp",
+                                      "name": "Btn Rename File Icon",
+                                      "width": 13,
+                                      "height": 13,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M11 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7m-1.5-10.5a2.121 2.121 0 0 1 3 3l-9.5 9.5-4 1 1-4 9.5-9.5z"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "qfaMC",
+                                  "name": "Btn Delete File",
+                                  "width": 24,
+                                  "height": 24,
+                                  "stroke": "$border-subtle",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-surface",
+                                  "cornerRadius": 5,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "path",
+                                      "id": "FLeUb",
+                                      "name": "Btn Delete File Icon",
+                                      "width": 13,
+                                      "height": 13,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M3 6h18m-2 0v14a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-14m3 0v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "text",
-                              "id": "mFKox",
+                              "id": "W2QB4F",
                               "name": "Path",
                               "fill": "$text-muted",
                               "fontFamily": "Geist Mono",
                               "fontSize": 11,
                               "fontWeight": "normal",
                               "content": "~/Projects/envy/.env"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "K2dhCb",
-                              "name": "File Ops",
-                              "gap": 8,
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "BHZEY",
-                                  "name": "Btn Rename",
-                                  "stroke": "$border-subtle",
-                                  "strokeWidth": 1,
-                                  "fill": "$bg-surface",
-                                  "cornerRadius": 4,
-                                  "padding": [
-                                    2,
-                                    7
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "nGhWN",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 11,
-                                      "fontWeight": "normal",
-                                      "content": "✎"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "pwvT3",
-                                  "name": "Btn Delete",
-                                  "stroke": "$border-subtle",
-                                  "strokeWidth": 1,
-                                  "fill": "$bg-surface",
-                                  "cornerRadius": 4,
-                                  "padding": [
-                                    2,
-                                    7
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "yAmWN",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 11,
-                                      "fontWeight": "normal",
-                                      "content": "⌫"
-                                    }
-                                  ]
-                                }
-                              ]
                             }
                           ]
                         },
                         {
                           "type": "frame",
-                          "id": "s57Ks",
+                          "id": "xiYh8",
                           "name": "Editor Actions",
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "NXSrN",
+                              "id": "GmPUT",
                               "name": "Action Undo ⌘Z",
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
@@ -748,13 +755,13 @@
                               "cornerRadius": 6,
                               "padding": [
                                 6,
-                                11
+                                12
                               ],
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "Y8pHQ",
+                                  "id": "Q1vS7k",
                                   "name": "Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Inter",
@@ -766,7 +773,7 @@
                             },
                             {
                               "type": "frame",
-                              "id": "A9qTPP",
+                              "id": "LOhte",
                               "name": "Action Redo ⌘R",
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
@@ -774,13 +781,13 @@
                               "cornerRadius": 6,
                               "padding": [
                                 6,
-                                11
+                                12
                               ],
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "ZidIV",
+                                  "id": "odVB8",
                                   "name": "Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Inter",
@@ -792,7 +799,7 @@
                             },
                             {
                               "type": "frame",
-                              "id": "z3VkUE",
+                              "id": "Jusaf",
                               "name": "Action + Variable",
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
@@ -800,13 +807,13 @@
                               "cornerRadius": 6,
                               "padding": [
                                 6,
-                                11
+                                12
                               ],
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "SkTli",
+                                  "id": "pdols",
                                   "name": "Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Inter",
@@ -818,7 +825,7 @@
                             },
                             {
                               "type": "frame",
-                              "id": "mhhVR",
+                              "id": "aWHmK",
                               "name": "Action Save ⌘S",
                               "stroke": "$accent-white",
                               "strokeWidth": 1,
@@ -826,13 +833,13 @@
                               "cornerRadius": 6,
                               "padding": [
                                 6,
-                                11
+                                12
                               ],
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "Junjx",
+                                  "id": "Ow0vX",
                                   "name": "Text",
                                   "fill": "$accent-ink",
                                   "fontFamily": "Inter",
@@ -848,10 +855,10 @@
                     },
                     {
                       "type": "frame",
-                      "id": "pVvav",
+                      "id": "pSqql",
                       "name": "Table Header",
                       "width": "fill_container",
-                      "height": 32,
+                      "height": 34,
                       "stroke": "$border-subtle",
                       "strokeWidth": {
                         "bottom": 1
@@ -860,15 +867,15 @@
                       "gap": 12,
                       "padding": [
                         0,
-                        20
+                        24
                       ],
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
-                          "id": "Qj9oq",
+                          "id": "t1ET7",
                           "name": "Col Key",
-                          "width": 200,
+                          "width": 210,
                           "fill": "$text-muted",
                           "fontFamily": "Geist Mono",
                           "fontSize": 10,
@@ -878,7 +885,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "EYx23",
+                          "id": "W2fnI",
                           "name": "Col Val",
                           "width": "fill_container",
                           "fill": "$text-muted",
@@ -890,9 +897,9 @@
                         },
                         {
                           "type": "text",
-                          "id": "d4SoP",
+                          "id": "qLG35",
                           "name": "Col Act",
-                          "width": 128,
+                          "width": 132,
                           "fill": "$text-muted",
                           "fontFamily": "Geist Mono",
                           "fontSize": 10,
@@ -904,20 +911,20 @@
                     },
                     {
                       "type": "frame",
-                      "id": "rxlae",
+                      "id": "fyjVM",
                       "name": "Env Rows",
                       "width": "fill_container",
                       "height": "fill_container",
                       "layout": "vertical",
-                      "gap": 8,
+                      "gap": 10,
                       "padding": [
-                        12,
-                        20
+                        16,
+                        24
                       ],
                       "children": [
                         {
                           "type": "frame",
-                          "id": "B76g2",
+                          "id": "e0Vj9",
                           "name": "Row DATABASE_URL",
                           "width": "fill_container",
                           "height": 36,
@@ -926,9 +933,9 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "eqa9Z",
+                              "id": "yKYzu",
                               "name": "Key Input",
-                              "width": 200,
+                              "width": 210,
                               "height": 34,
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
@@ -942,7 +949,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "hvQWj",
+                                  "id": "m5gFv",
                                   "name": "Key Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Geist Mono",
@@ -954,7 +961,7 @@
                             },
                             {
                               "type": "frame",
-                              "id": "OhaAs",
+                              "id": "rbtlJ",
                               "name": "Value Input",
                               "width": "fill_container",
                               "height": 34,
@@ -970,7 +977,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "OCQ2e",
+                                  "id": "YKvGN",
                                   "name": "Val Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Geist Mono",
@@ -982,109 +989,122 @@
                             },
                             {
                               "type": "frame",
-                              "id": "zgC7M",
+                              "id": "rPK77",
                               "name": "Row Actions",
+                              "width": 132,
                               "height": 34,
-                              "gap": 6,
+                              "gap": 4,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "dJ5ca",
-                                  "name": "Btn Hide",
+                                  "id": "P8B542",
+                                  "name": "Btn Toggle",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "T3I9m",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "◎"
+                                      "type": "path",
+                                      "id": "KRq8A",
+                                      "name": "Btn Toggle SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M17.94 17.94a10.07 10.07 0 0 1-5.94 2.06c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94m3.84-1.82a9.12 9.12 0 0 1 2.1-0.24c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-19.84-14.19l22 22"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "Q98ydi",
+                                  "id": "Qom2e",
                                   "name": "Btn Copy",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "OtoRt",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "❐"
+                                      "type": "path",
+                                      "id": "W6YR8L",
+                                      "name": "Btn Copy SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M9 9h13v13h-13z m-4 6h-1a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "aMI1W",
+                                  "id": "d86k0O",
                                   "name": "Btn Move",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "ZwV9S",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "⇄"
+                                      "type": "path",
+                                      "id": "ee772",
+                                      "name": "Btn Move SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M17 1l4 4-4 4m-14 2v-2a4 4 0 0 1 4-4h14m-14 18l-4-4 4-4m14-2v2a4 4 0 0 1-4 4h-14"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "GOa1O",
-                                  "name": "Btn ×",
+                                  "id": "NWD35",
+                                  "name": "Btn Delete",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "mnWdM",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 11,
-                                      "fontWeight": "normal",
-                                      "content": "⌫"
+                                      "type": "path",
+                                      "id": "XjKPQ",
+                                      "name": "Btn Delete SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M3 6h18m-2 0v14a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-14m3 0v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
                                     }
                                   ]
                                 }
@@ -1094,7 +1114,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "X8EQp2",
+                          "id": "w5jlf",
                           "name": "Row OPENAI_API_KEY",
                           "width": "fill_container",
                           "height": 36,
@@ -1103,9 +1123,9 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "nTyFe",
+                              "id": "OEnuC",
                               "name": "Key Input",
-                              "width": 200,
+                              "width": 210,
                               "height": 34,
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
@@ -1119,7 +1139,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "S760Zu",
+                                  "id": "BrOpK",
                                   "name": "Key Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Geist Mono",
@@ -1131,7 +1151,7 @@
                             },
                             {
                               "type": "frame",
-                              "id": "zI3y8",
+                              "id": "fwzFs",
                               "name": "Value Input",
                               "width": "fill_container",
                               "height": 34,
@@ -1147,7 +1167,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "JnU5R",
+                                  "id": "qvpSL",
                                   "name": "Val Text",
                                   "fill": "$text-muted",
                                   "fontFamily": "Geist Mono",
@@ -1159,109 +1179,122 @@
                             },
                             {
                               "type": "frame",
-                              "id": "Z0GYBh",
+                              "id": "fsvNS",
                               "name": "Row Actions",
+                              "width": 132,
                               "height": 34,
-                              "gap": 6,
+                              "gap": 4,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "GHfGl",
-                                  "name": "Btn Show",
+                                  "id": "HwmZN",
+                                  "name": "Btn Toggle",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "z0bqcL",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "◉"
+                                      "type": "path",
+                                      "id": "fCzLK",
+                                      "name": "Btn Toggle SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z m11-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "pEvFU",
+                                  "id": "JvzFa",
                                   "name": "Btn Copy",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "JXrNb",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "❐"
+                                      "type": "path",
+                                      "id": "Jr0Qc",
+                                      "name": "Btn Copy SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M9 9h13v13h-13z m-4 6h-1a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "Icwxu",
+                                  "id": "HeUVv",
                                   "name": "Btn Move",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "w5Q2X2",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "⇄"
+                                      "type": "path",
+                                      "id": "Q3jod3",
+                                      "name": "Btn Move SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M17 1l4 4-4 4m-14 2v-2a4 4 0 0 1 4-4h14m-14 18l-4-4 4-4m14-2v2a4 4 0 0 1-4 4h-14"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "BSOtq",
-                                  "name": "Btn ×",
+                                  "id": "YP9xr",
+                                  "name": "Btn Delete",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "u9xVM",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 11,
-                                      "fontWeight": "normal",
-                                      "content": "⌫"
+                                      "type": "path",
+                                      "id": "eauwi",
+                                      "name": "Btn Delete SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M3 6h18m-2 0v14a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-14m3 0v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
                                     }
                                   ]
                                 }
@@ -1271,7 +1304,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "bU5VK",
+                          "id": "wHRSp",
                           "name": "Row REDIS_URL",
                           "width": "fill_container",
                           "height": 36,
@@ -1280,9 +1313,9 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "vJg4e",
+                              "id": "T16mP",
                               "name": "Key Input",
-                              "width": 200,
+                              "width": 210,
                               "height": 34,
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
@@ -1296,7 +1329,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "zfjnL",
+                                  "id": "gjW20",
                                   "name": "Key Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Geist Mono",
@@ -1308,7 +1341,7 @@
                             },
                             {
                               "type": "frame",
-                              "id": "m8c1cv",
+                              "id": "dlBu2",
                               "name": "Value Input",
                               "width": "fill_container",
                               "height": 34,
@@ -1324,7 +1357,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "Qbows",
+                                  "id": "DBDct",
                                   "name": "Val Text",
                                   "fill": "$text-muted",
                                   "fontFamily": "Geist Mono",
@@ -1336,109 +1369,122 @@
                             },
                             {
                               "type": "frame",
-                              "id": "r2MfZC",
+                              "id": "BNp8p",
                               "name": "Row Actions",
+                              "width": 132,
                               "height": 34,
-                              "gap": 6,
+                              "gap": 4,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "Y0gyA",
-                                  "name": "Btn Show",
+                                  "id": "s7hAcP",
+                                  "name": "Btn Toggle",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "u3vq23",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "◉"
+                                      "type": "path",
+                                      "id": "h8tjl7",
+                                      "name": "Btn Toggle SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z m11-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "QIF0Y",
+                                  "id": "ynBZZ",
                                   "name": "Btn Copy",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "juq3Y",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "❐"
+                                      "type": "path",
+                                      "id": "ouqmu",
+                                      "name": "Btn Copy SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M9 9h13v13h-13z m-4 6h-1a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "ZqAv8",
+                                  "id": "CulJV",
                                   "name": "Btn Move",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "RmdNl",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "⇄"
+                                      "type": "path",
+                                      "id": "CykVn",
+                                      "name": "Btn Move SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M17 1l4 4-4 4m-14 2v-2a4 4 0 0 1 4-4h14m-14 18l-4-4 4-4m14-2v2a4 4 0 0 1-4 4h-14"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "Zk8C9",
-                                  "name": "Btn ×",
+                                  "id": "l8JSY",
+                                  "name": "Btn Delete",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "Z3fLD",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 11,
-                                      "fontWeight": "normal",
-                                      "content": "⌫"
+                                      "type": "path",
+                                      "id": "WUDZP",
+                                      "name": "Btn Delete SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M3 6h18m-2 0v14a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-14m3 0v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
                                     }
                                   ]
                                 }
@@ -1448,7 +1494,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "p2UWVc",
+                          "id": "aqZf9",
                           "name": "Row PORT",
                           "width": "fill_container",
                           "height": 36,
@@ -1457,9 +1503,9 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "TohDY",
+                              "id": "U2AUc",
                               "name": "Key Input",
-                              "width": 200,
+                              "width": 210,
                               "height": 34,
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
@@ -1473,7 +1519,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "svZ0X",
+                                  "id": "H6Gfg",
                                   "name": "Key Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Geist Mono",
@@ -1485,7 +1531,7 @@
                             },
                             {
                               "type": "frame",
-                              "id": "CtsDo",
+                              "id": "XB4Cr",
                               "name": "Value Input",
                               "width": "fill_container",
                               "height": 34,
@@ -1501,7 +1547,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "pz4pn",
+                                  "id": "oa2ww",
                                   "name": "Val Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Geist Mono",
@@ -1513,109 +1559,122 @@
                             },
                             {
                               "type": "frame",
-                              "id": "pPoMs",
+                              "id": "DSIgE",
                               "name": "Row Actions",
+                              "width": 132,
                               "height": 34,
-                              "gap": 6,
+                              "gap": 4,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "HafSO",
-                                  "name": "Btn Hide",
+                                  "id": "tnDYo",
+                                  "name": "Btn Toggle",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "PYfva",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "◎"
+                                      "type": "path",
+                                      "id": "wLHL4",
+                                      "name": "Btn Toggle SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M17.94 17.94a10.07 10.07 0 0 1-5.94 2.06c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94m3.84-1.82a9.12 9.12 0 0 1 2.1-0.24c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-19.84-14.19l22 22"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "zkH7W",
+                                  "id": "X143z",
                                   "name": "Btn Copy",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "XoRKI",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "❐"
+                                      "type": "path",
+                                      "id": "ch2zZ",
+                                      "name": "Btn Copy SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M9 9h13v13h-13z m-4 6h-1a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "SyXgw",
+                                  "id": "lRgoH",
                                   "name": "Btn Move",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "FVOV9",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "⇄"
+                                      "type": "path",
+                                      "id": "ywFIW",
+                                      "name": "Btn Move SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M17 1l4 4-4 4m-14 2v-2a4 4 0 0 1 4-4h14m-14 18l-4-4 4-4m14-2v2a4 4 0 0 1-4 4h-14"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "I5TKk",
-                                  "name": "Btn ×",
+                                  "id": "V7QqRL",
+                                  "name": "Btn Delete",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "Numz5",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 11,
-                                      "fontWeight": "normal",
-                                      "content": "⌫"
+                                      "type": "path",
+                                      "id": "L1spn",
+                                      "name": "Btn Delete SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M3 6h18m-2 0v14a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-14m3 0v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
                                     }
                                   ]
                                 }
@@ -1625,7 +1684,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "QBGBX",
+                          "id": "CUew1",
                           "name": "Row STRIPE_SECRET",
                           "width": "fill_container",
                           "height": 36,
@@ -1634,11 +1693,11 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "R4Lt3q",
+                              "id": "rFJe0",
                               "name": "Key Input",
-                              "width": 200,
+                              "width": 210,
                               "height": 34,
-                              "stroke": "$border-subtle",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1,
                               "fill": "$bg-surface",
                               "cornerRadius": 6,
@@ -1650,7 +1709,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "yh3j2",
+                                  "id": "rucXb",
                                   "name": "Key Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Geist Mono",
@@ -1662,11 +1721,11 @@
                             },
                             {
                               "type": "frame",
-                              "id": "Cves2",
+                              "id": "x4ToP7",
                               "name": "Value Input",
                               "width": "fill_container",
                               "height": 34,
-                              "stroke": "$border-subtle",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1,
                               "fill": "$bg-surface",
                               "cornerRadius": 6,
@@ -1678,7 +1737,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "M6p4AA",
+                                  "id": "eovO5",
                                   "name": "Val Text",
                                   "fill": "$text-primary",
                                   "fontFamily": "Geist Mono",
@@ -1690,109 +1749,122 @@
                             },
                             {
                               "type": "frame",
-                              "id": "yrsFe",
+                              "id": "J554A",
                               "name": "Row Actions",
+                              "width": 132,
                               "height": 34,
-                              "gap": 6,
+                              "gap": 4,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "ipFz2",
-                                  "name": "Btn Hide",
+                                  "id": "EyjMx",
+                                  "name": "Btn Toggle",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "mTPYN",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "◎"
+                                      "type": "path",
+                                      "id": "ZhCHL",
+                                      "name": "Btn Toggle SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M17.94 17.94a10.07 10.07 0 0 1-5.94 2.06c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94m3.84-1.82a9.12 9.12 0 0 1 2.1-0.24c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-19.84-14.19l22 22"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "tX8BK",
+                                  "id": "YoQcr",
                                   "name": "Btn Copy",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "YTI0p",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "❐"
+                                      "type": "path",
+                                      "id": "B1m7yY",
+                                      "name": "Btn Copy SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M9 9h13v13h-13z m-4 6h-1a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "tTUmX",
+                                  "id": "CBwcP",
                                   "name": "Btn Move",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "aDFTT",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "content": "⇄"
+                                      "type": "path",
+                                      "id": "fCA3f",
+                                      "name": "Btn Move SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M17 1l4 4-4 4m-14 2v-2a4 4 0 0 1 4-4h14m-14 18l-4-4 4-4m14-2v2a4 4 0 0 1-4 4h-14"
                                     }
                                   ]
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "V4idN",
-                                  "name": "Btn ×",
+                                  "id": "NKW33",
+                                  "name": "Btn Delete",
+                                  "width": 30,
+                                  "height": 34,
                                   "stroke": "$border-subtle",
                                   "strokeWidth": 1,
                                   "fill": "$bg-surface",
-                                  "cornerRadius": 5,
-                                  "padding": [
-                                    5,
-                                    7
-                                  ],
+                                  "cornerRadius": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "U9hcx",
-                                      "name": "Lbl",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "Inter",
-                                      "fontSize": 11,
-                                      "fontWeight": "normal",
-                                      "content": "⌫"
+                                      "type": "path",
+                                      "id": "Z2c3v",
+                                      "name": "Btn Delete SVG",
+                                      "width": 14,
+                                      "height": 14,
+                                      "stroke": "$text-secondary",
+                                      "strokeWidth": 1.5,
+                                      "strokeLinecap": "round",
+                                      "strokeLinejoin": "round",
+                                      "fill": "#00000000",
+                                      "geometry": "M3 6h18m-2 0v14a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-14m3 0v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
                                     }
                                   ]
                                 }
@@ -1804,7 +1876,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "wUEnc",
+                      "id": "RTc74",
                       "name": "Editor Footer",
                       "width": "fill_container",
                       "height": 32,
@@ -1815,14 +1887,14 @@
                       "fill": "$bg-surface",
                       "padding": [
                         0,
-                        20
+                        24
                       ],
                       "justifyContent": "space_between",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
-                          "id": "o32ptN",
+                          "id": "BfrzA",
                           "name": "Footer Left",
                           "fill": "$text-primary",
                           "fontFamily": "Geist Mono",
@@ -1832,7 +1904,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "N7WE61",
+                          "id": "TtfVr",
                           "name": "Footer Right",
                           "fill": "$text-muted",
                           "fontFamily": "Geist Mono",
