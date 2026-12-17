@@ -112,7 +112,7 @@ GPUI + `gpui-kit` workspace implementing the three-pane design from `docs/envy.p
   - `Cmd+K`: Focus sidebar filter input.
 - **Views:**
   - `Topbar`: `envy` wordmark, root summary, **Scan** button (with scanning spinner/status), **History** drawer toggle, **Settings** button.
-  - `Sidebar`: Filter input (`⌘K`), collapsible project sections with `+` (create `.env*` file), `.env*` file rows with dirty dot (`•`), and scan status footer.
+  - `Sidebar`: Filter input (`⌘K`), collapsible project sections with `+` (create `.env*` file), `.env*` file rows with dirty dot (`•`) and inline `Rename` / `Delete` icon buttons (shown on active/hovered rows), and scan status footer.
   - `EnvEditor`: Breadcrumb, path, icon buttons for `Rename` / `Delete` file, `Undo ⌘Z`, `Redo ⌘R`, `+ Variable`, `Save ⌘S`, scrollable rows with separate `Key` and `Value` inputs, and monochrome icon buttons for `Show/Hide`, `Copy` (copies to clipboard + internal variable clipboard for `Cmd+V` paste), `Move` (opens Transfer Modal), and `Delete` row.
   - `HistoryDrawer`: Timeline of `VersionEntry` cards with **Restore** button.
   - `SettingsModal`: Scan roots list (`~` default, `+ Add Root`, remove), `Scan on launch` toggle, `.gitignore` ignore patterns editor, `Save & Rescan`.
