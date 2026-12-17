@@ -205,8 +205,14 @@ fn render_settings_modal(
                 .child(
                     v_flex()
                         .gap(px(6.0))
+                        .child(div().text_xs().text_color(EnvyColors::text_muted()).child("INCLUDE PATTERNS (.gitignore syntax)"))
+                        .child(div().h(px(96.0)).child(Textarea::new(&view.settings_include_input))),
+                )
+                .child(
+                    v_flex()
+                        .gap(px(6.0))
                         .child(div().text_xs().text_color(EnvyColors::text_muted()).child("IGNORE PATTERNS (.gitignore syntax)"))
-                        .child(div().h(px(180.0)).child(Textarea::new(&view.settings_ignore_input))),
+                        .child(div().h(px(140.0)).child(Textarea::new(&view.settings_ignore_input))),
                 ),
         )
         .child(
@@ -248,6 +254,7 @@ fn render_settings_modal(
                         .text_color(EnvyColors::accent_ink())
                         .cursor_pointer()
                         .on_click(cx.listener(|this, _, window, cx| {
+                            let new_include = this.settings_include_input.read(cx).value().to_string();
                             let new_ignore = this.settings_ignore_input.read(cx).value().to_string();
                             if let ActiveModal::Settings {
                                 roots_text,
@@ -260,8 +267,10 @@ fn render_settings_modal(
                                     scan_on_launch: *scan_on_launch,
                                 };
                                 let _ = this.settings_store.save_settings(&new_settings);
+                                let _ = this.settings_store.save_include_text(&new_include);
                                 let _ = this.settings_store.save_ignore_text(&new_ignore);
                                 this.settings = new_settings;
+                                this.include_text = new_include;
                                 this.ignore_text = new_ignore;
                             }
                             this.modal = ActiveModal::None;

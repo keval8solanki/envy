@@ -105,6 +105,7 @@ pub struct WorkspaceView {
     pub ref_store: ReferenceStore,
     pub settings: AppSettings,
     pub ignore_text: String,
+    pub include_text: String,
     pub projects: Vec<ProjectGroup>,
     pub collapsed_projects: HashSet<PathBuf>,
     pub buffers: HashMap<PathBuf, EditorBuffer>,
@@ -120,6 +121,7 @@ pub struct WorkspaceView {
     pub filter_query: String,
     pub modal: ActiveModal,
     pub modal_input: Entity<InputState>,
+    pub settings_include_input: Entity<TextareaState>,
     pub settings_ignore_input: Entity<TextareaState>,
     pub settings_root_input: Entity<InputState>,
     pub autocomplete: Option<AutocompleteState>,
@@ -143,12 +145,20 @@ impl WorkspaceView {
         let ignore_text = settings_store
             .load_ignore_text()
             .unwrap_or_else(|_| settings::DEFAULT_IGNORE_PATTERNS.to_string());
+        let include_text = settings_store
+            .load_include_text()
+            .unwrap_or_else(|_| settings::DEFAULT_INCLUDE_PATTERNS.to_string());
 
         let filter_input = cx.new(|cx| InputState::new(window, cx).placeholder("Filter projects or keys..."));
         let modal_input = cx.new(|cx| InputState::new(window, cx).placeholder(".env.local"));
+        let settings_include_input = cx.new(|cx| {
+            TextareaState::new(window, cx)
+                .rows(4)
+                .default_value(include_text.clone())
+        });
         let settings_ignore_input = cx.new(|cx| {
             TextareaState::new(window, cx)
-                .rows(8)
+                .rows(6)
                 .default_value(ignore_text.clone())
         });
         let settings_root_input = cx.new(|cx| InputState::new(window, cx).placeholder("~/Projects"));
@@ -175,6 +185,7 @@ impl WorkspaceView {
             ref_store,
             settings,
             ignore_text,
+            include_text,
             projects: cached_projects,
             collapsed_projects: HashSet::new(),
             buffers: HashMap::new(),
@@ -190,6 +201,7 @@ impl WorkspaceView {
             filter_query: String::new(),
             modal: ActiveModal::None,
             modal_input,
+            settings_include_input,
             settings_ignore_input,
             settings_root_input,
             autocomplete: None,
@@ -234,11 +246,12 @@ impl WorkspaceView {
 
         let roots = self.settings.scan_roots.clone();
         let ignore_text = self.ignore_text.clone();
+        let include_text = self.include_text.clone();
         let bg = cx.background_executor().clone();
 
         cx.spawn_in(window, async move |this, cx| {
             let scan = bg
-                .spawn(async move { scanner::scan_workspace(&roots, &ignore_text) })
+                .spawn(async move { scanner::scan_workspace(&roots, &ignore_text, &include_text) })
                 .await;
             let _ = this.update_in(cx, |view, window, cx| {
                 view.apply_scan_result(scan, window, cx);
@@ -1087,8 +1100,12 @@ impl Render for WorkspaceView {
                             .hover(|s| s.bg(EnvyColors::bg_hover()))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 let ignore = this.ignore_text.clone();
+                                let include = this.include_text.clone();
+                                this.settings_include_input.update(cx, |inp, cx| {
+                                    inp.set_value(include, window, cx);
+                                });
                                 this.settings_ignore_input.update(cx, |inp, cx| {
-                                    inp.set_value(ignore.clone(), window, cx);
+                                    inp.set_value(ignore, window, cx);
                                 });
                                 this.modal = ActiveModal::Settings {
                                     roots_text: this

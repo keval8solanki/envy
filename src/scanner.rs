@@ -52,7 +52,11 @@ fn find_project_root(file_path: &Path, scan_root: &Path) -> PathBuf {
     parent.to_path_buf()
 }
 
-pub fn scan_workspace(roots: &[PathBuf], ignore_patterns: &str) -> ScanResult {
+pub fn scan_workspace(
+    roots: &[PathBuf],
+    ignore_patterns: &str,
+    include_patterns: &str,
+) -> ScanResult {
     let mut grouped: BTreeMap<PathBuf, Vec<EnvFileEntry>> = BTreeMap::new();
     let mut total_files = 0usize;
     let mut skipped_errors = 0usize;
@@ -62,6 +66,7 @@ pub fn scan_workspace(roots: &[PathBuf], ignore_patterns: &str) -> ScanResult {
             continue;
         }
         let gi = build_gitignore(root, ignore_patterns);
+        let inc = build_gitignore(root, include_patterns);
         let walker = WalkBuilder::new(root)
             .hidden(false)
             .git_ignore(false)
@@ -90,7 +95,10 @@ pub fn scan_workspace(roots: &[PathBuf], ignore_patterns: &str) -> ScanResult {
                 continue;
             }
             let name = entry.file_name().to_string_lossy().into_owned();
-            if !name.starts_with(".env") || name == ".envyignore" {
+            if name == ".envyignore"
+                || name == ".envyinclude"
+                || !inc.matched(Path::new(&name), false).is_ignore()
+            {
                 continue;
             }
             let path = entry.into_path();
@@ -185,7 +193,8 @@ mod tests {
         fs::write(standalone.join(".env"), "C=3\n").unwrap();
 
         let ignore_txt = "node_modules/\n.git/\n*.bak\n";
-        let res = scan_workspace(&[root.path().to_path_buf()], ignore_txt);
+        let include_txt = ".env\n.env.*\n";
+        let res = scan_workspace(&[root.path().to_path_buf()], ignore_txt, include_txt);
 
         assert_eq!(res.total_files, 3);
         assert_eq!(res.projects.len(), 2);

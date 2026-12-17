@@ -3,6 +3,11 @@ use std::fs;
 use std::io;
 use std::path::PathBuf;
 
+pub const DEFAULT_INCLUDE_PATTERNS: &str = "\
+.env
+.env.*
+";
+
 pub const DEFAULT_IGNORE_PATTERNS: &str = "\
 node_modules/
 target/
@@ -67,6 +72,10 @@ impl SettingsStore {
         self.base_dir.join(".envyignore")
     }
 
+    pub fn include_path(&self) -> PathBuf {
+        self.base_dir.join(".envyinclude")
+    }
+
     pub fn load_settings(&self) -> io::Result<AppSettings> {
         let path = self.settings_path();
         if !path.exists() {
@@ -94,6 +103,19 @@ impl SettingsStore {
     pub fn save_ignore_text(&self, text: &str) -> io::Result<()> {
         fs::create_dir_all(&self.base_dir)?;
         fs::write(self.ignore_path(), text)
+    }
+
+    pub fn load_include_text(&self) -> io::Result<String> {
+        let path = self.include_path();
+        if !path.exists() {
+            return Ok(DEFAULT_INCLUDE_PATTERNS.to_string());
+        }
+        fs::read_to_string(path)
+    }
+
+    pub fn save_include_text(&self, text: &str) -> io::Result<()> {
+        fs::create_dir_all(&self.base_dir)?;
+        fs::write(self.include_path(), text)
     }
 }
 
@@ -130,6 +152,12 @@ mod tests {
 
         store.save_ignore_text("*.tmp\n!keep.tmp\n").unwrap();
         assert_eq!(store.load_ignore_text().unwrap(), "*.tmp\n!keep.tmp\n");
+
+        let inc = store.load_include_text().unwrap();
+        assert!(inc.contains(".env\n"));
+        assert!(inc.contains(".env.*"));
+        store.save_include_text(".env\n*.env\n").unwrap();
+        assert_eq!(store.load_include_text().unwrap(), ".env\n*.env\n");
     }
 
     #[test]
