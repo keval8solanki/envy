@@ -110,6 +110,32 @@
                   "children": [
                     {
                       "type": "frame",
+                      "id": "LilLw",
+                      "name": "Btn Check Update",
+                      "stroke": "$border-subtle",
+                      "strokeWidth": 1,
+                      "fill": "#00000000",
+                      "cornerRadius": 6,
+                      "padding": [
+                        5,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "l6XP9o",
+                          "name": "Update Text",
+                          "fill": "$text-secondary",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Check Update"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "Tft9k",
                       "name": "Btn Scan",
                       "stroke": "$border-subtle",
@@ -664,16 +690,14 @@
                       "id": "jpJkR",
                       "name": "Sidebar Footer",
                       "width": "fill_container",
-                      "height": 28,
+                      "height": 32,
                       "stroke": "$border-subtle",
                       "strokeWidth": {
                         "top": 1
                       },
                       "padding": [
-                        8,
-                        4,
                         0,
-                        4
+                        12
                       ],
                       "justifyContent": "space_between",
                       "alignItems": "center",
@@ -684,9 +708,9 @@
                           "name": "Scan Status",
                           "fill": "$text-muted",
                           "fontFamily": "Geist Mono",
-                          "fontSize": 11,
+                          "fontSize": 10,
                           "fontWeight": "normal",
-                          "content": "12 .env files · just now"
+                          "content": "12 files · Last refresh Dec 17, 10:53 PM"
                         }
                       ]
                     }
@@ -753,58 +777,6 @@
                           "gap": 8,
                           "alignItems": "center",
                           "children": [
-                            {
-                              "type": "frame",
-                              "id": "GmPUT",
-                              "name": "Action Undo ⌘Z",
-                              "stroke": "$border-subtle",
-                              "strokeWidth": 1,
-                              "fill": "$bg-surface",
-                              "cornerRadius": 6,
-                              "padding": [
-                                6,
-                                12
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "Q1vS7k",
-                                  "name": "Text",
-                                  "fill": "$text-primary",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "500",
-                                  "content": "Undo ⌘Z"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "LOhte",
-                              "name": "Action Redo ⌘R",
-                              "stroke": "$border-subtle",
-                              "strokeWidth": 1,
-                              "fill": "$bg-surface",
-                              "cornerRadius": 6,
-                              "padding": [
-                                6,
-                                12
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "odVB8",
-                                  "name": "Text",
-                                  "fill": "$text-primary",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 12,
-                                  "fontWeight": "500",
-                                  "content": "Redo ⌘R"
-                                }
-                              ]
-                            },
                             {
                               "type": "frame",
                               "id": "Jusaf",
@@ -2654,6 +2626,48 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "UpaLu",
+              "x": 1148,
+              "y": 748,
+              "name": "Scanning Toast",
+              "layoutPosition": "absolute",
+              "stroke": "$border-strong",
+              "strokeWidth": 1,
+              "fill": "$bg-elevated",
+              "cornerRadius": 8,
+              "gap": 8,
+              "padding": [
+                8,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "path",
+                  "id": "oVFSp",
+                  "name": "Spinner",
+                  "width": 12,
+                  "height": 12,
+                  "stroke": "$text-primary",
+                  "strokeWidth": 1.8,
+                  "strokeLinecap": "round",
+                  "fill": "#00000000",
+                  "geometry": "M12 2v4m0 12v4m-7.07-17.07l2.83 2.83m8.48 8.48l2.83 2.83m-17.07-7.07h4m12 0h4"
+                },
+                {
+                  "type": "text",
+                  "id": "N73pf",
+                  "name": "Toast Lbl",
+                  "fill": "$text-primary",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal",
+                  "content": "Scanning..."
+                }
+              ]
             }
           ]
         },
@@ -2664,7 +2678,7 @@
           "y": 0,
           "name": "Envy — Settings",
           "width": 660,
-          "height": 580,
+          "height": 650,
           "stroke": "$border-strong",
           "strokeWidth": 1,
           "fill": "$bg-surface",
@@ -2952,7 +2966,7 @@
                       "fontFamily": "Geist Mono",
                       "fontSize": 10,
                       "fontWeight": "600",
-                      "content": "IGNORE PATTERNS (.gitignore syntax)"
+                      "content": "EXCLUDE PATTERNS (.gitignore syntax)"
                     },
                     {
                       "type": "frame",
@@ -3069,6 +3083,62 @@
                       "fontSize": 11,
                       "fontWeight": "normal",
                       "content": "Follows standard .gitignore glob, directory (/), and negation (!) rules."
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "k4wn1h",
+                  "name": "Include Patterns Section",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Vbeyh",
+                      "name": "Include Label",
+                      "fill": "$text-muted",
+                      "fontFamily": "Geist Mono",
+                      "fontSize": 10,
+                      "fontWeight": "600",
+                      "content": "INCLUDE PATTERNS (.gitignore syntax)"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HLV6n",
+                      "name": "Include Editor",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$border-subtle",
+                      "strokeWidth": 1,
+                      "fill": "$bg-app",
+                      "cornerRadius": 6,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": 10,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "c7yWP",
+                          "name": "Inc 1",
+                          "fill": "$text-primary",
+                          "fontFamily": "Geist Mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": ".env"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DrlNr",
+                          "name": "Inc 2",
+                          "fill": "$text-primary",
+                          "fontFamily": "Geist Mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": ".env.*"
+                        }
+                      ]
                     }
                   ]
                 }
