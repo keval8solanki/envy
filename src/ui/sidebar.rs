@@ -115,8 +115,10 @@ pub fn render_sidebar(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> 
         if !is_collapsed {
             for (f_idx, f) in matching_files.iter().enumerate() {
                 let is_active = view.active_file.as_ref() == Some(&f.path);
+                let is_hovered = view.hovered_file.as_ref() == Some(&f.path);
                 let is_dirty = view.buffers.get(&f.path).map(|b| b.dirty).unwrap_or(false);
                 let f_path = f.path.clone();
+                let f_path_hover = f.path.clone();
                 let f_path_ren = f.path.clone();
                 let f_name_ren = f.filename.clone();
                 let f_path_del = f.path.clone();
@@ -137,6 +139,14 @@ pub fn render_sidebar(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> 
                         gpui_kit::transparent_black()
                     })
                     .hover(|s| s.bg(EnvyColors::bg_hover()))
+                    .on_hover(cx.listener(move |this, hovered: &bool, _, cx| {
+                        if *hovered {
+                            this.hovered_file = Some(f_path_hover.clone());
+                        } else if this.hovered_file.as_ref() == Some(&f_path_hover) {
+                            this.hovered_file = None;
+                        }
+                        cx.notify();
+                    }))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.active_file = Some(f_path.clone());
                         this.autocomplete = None;
@@ -166,61 +176,63 @@ pub fn render_sidebar(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> 
                                 )
                             }),
                     )
-                    .child(
-                        h_flex()
-                            .gap(px(4.0))
-                            .items_center()
-                            .child(
-                                div()
-                                    .id(("ren-file", p_idx * 1000 + f_idx))
-                                    .w(px(20.0))
-                                    .h(px(20.0))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .rounded(px(4.0))
-                                    .text_xs()
-                                    .text_color(EnvyColors::text_secondary())
-                                    .hover(|s| s.bg(EnvyColors::bg_surface()).text_color(EnvyColors::text_primary()))
-                                    .on_click(cx.listener(move |this, _, window, cx| {
-                                        cx.stop_propagation();
-                                        this.modal_input.update(cx, |inp, cx| {
-                                            inp.set_value(f_name_ren.clone(), window, cx);
-                                            inp.focus(window, cx);
-                                        });
-                                        this.modal = ActiveModal::RenameFile {
-                                            old_path: f_path_ren.clone(),
-                                            old_name: f_name_ren.clone(),
-                                        };
-                                        cx.notify();
-                                    }))
-                                    .child(IconName::Pencil),
-                            )
-                            .child(
-                                div()
-                                    .id(("del-file", p_idx * 1000 + f_idx))
-                                    .w(px(20.0))
-                                    .h(px(20.0))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .rounded(px(4.0))
-                                    .bg(EnvyColors::danger_bg())
-                                    .border_1()
-                                    .border_color(EnvyColors::danger_border())
-                                    .text_xs()
-                                    .text_color(EnvyColors::danger())
-                                    .on_click(cx.listener(move |this, _, _, cx| {
-                                        cx.stop_propagation();
-                                        this.modal = ActiveModal::DeleteConfirm(DeleteTarget::EnvFile {
-                                            path: f_path_del.clone(),
-                                            filename: f_name_del.clone(),
-                                        });
-                                        cx.notify();
-                                    }))
-                                    .child(IconName::Trash),
-                            ),
-                    );
+                    .when(is_hovered, |el| {
+                        el.child(
+                            h_flex()
+                                .gap(px(4.0))
+                                .items_center()
+                                .child(
+                                    div()
+                                        .id(("ren-file", p_idx * 1000 + f_idx))
+                                        .w(px(20.0))
+                                        .h(px(20.0))
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(px(4.0))
+                                        .text_xs()
+                                        .text_color(EnvyColors::text_secondary())
+                                        .hover(|s| s.bg(EnvyColors::bg_surface()).text_color(EnvyColors::text_primary()))
+                                        .on_click(cx.listener(move |this, _, window, cx| {
+                                            cx.stop_propagation();
+                                            this.modal_input.update(cx, |inp, cx| {
+                                                inp.set_value(f_name_ren.clone(), window, cx);
+                                                inp.focus(window, cx);
+                                            });
+                                            this.modal = ActiveModal::RenameFile {
+                                                old_path: f_path_ren.clone(),
+                                                old_name: f_name_ren.clone(),
+                                            };
+                                            cx.notify();
+                                        }))
+                                        .child(IconName::Pencil),
+                                )
+                                .child(
+                                    div()
+                                        .id(("del-file", p_idx * 1000 + f_idx))
+                                        .w(px(20.0))
+                                        .h(px(20.0))
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(px(4.0))
+                                        .bg(EnvyColors::danger_bg())
+                                        .border_1()
+                                        .border_color(EnvyColors::danger_border())
+                                        .text_xs()
+                                        .text_color(EnvyColors::danger())
+                                        .on_click(cx.listener(move |this, _, _, cx| {
+                                            cx.stop_propagation();
+                                            this.modal = ActiveModal::DeleteConfirm(DeleteTarget::EnvFile {
+                                                path: f_path_del.clone(),
+                                                filename: f_name_del.clone(),
+                                            });
+                                            cx.notify();
+                                        }))
+                                        .child(IconName::Trash),
+                                ),
+                        )
+                    });
 
                 sec = sec.child(row);
             }

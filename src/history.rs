@@ -45,10 +45,7 @@ impl UndoStack {
         self.states.get(self.cursor).cloned()
     }
 
-    pub fn can_undo(&self) -> bool {
-        self.cursor > 0
-    }
-
+    #[cfg(test)]
     pub fn can_redo(&self) -> bool {
         self.cursor + 1 < self.states.len()
     }
