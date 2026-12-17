@@ -43,7 +43,11 @@ rm -rf "$DMG_STAGING" "$DMG_OUT"
 mkdir -p "$DMG_STAGING"
 cp -R "$APP_DIR" "$DMG_STAGING/"
 ln -s /Applications "$DMG_STAGING/Applications"
-hdiutil create -volname "Envy" -srcfolder "$DMG_STAGING" -ov -format UDZO "$DMG_OUT" >/dev/null
+if diskutil image create from --help >/dev/null 2>&1; then
+    diskutil image create from --volumeName "Envy" --format UDZO "$DMG_STAGING" "$DMG_OUT" >/dev/null
+else
+    hdiutil create -volname "Envy" -srcfolder "$DMG_STAGING" -ov -format UDZO "$DMG_OUT" >/dev/null
+fi
 rm -rf "$DMG_STAGING"
 
 echo "Done:"
