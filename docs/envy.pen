@@ -880,6 +880,17 @@
                       "alignItems": "center",
                       "children": [
                         {
+                          "type": "frame",
+                          "id": "keWKC",
+                          "name": "Header Checkbox",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$border-strong",
+                          "strokeWidth": 1,
+                          "fill": "$bg-app",
+                          "cornerRadius": 4
+                        },
+                        {
                           "type": "text",
                           "id": "t1ET7",
                           "name": "Col Key",
@@ -919,6 +930,145 @@
                     },
                     {
                       "type": "frame",
+                      "id": "XtGxT",
+                      "name": "Bulk Action Bar",
+                      "width": "fill_container",
+                      "height": 38,
+                      "stroke": "$border-subtle",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "fill": "$bg-elevated",
+                      "padding": [
+                        0,
+                        24
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "QR5GC",
+                          "name": "Sel Count",
+                          "fill": "$text-primary",
+                          "fontFamily": "Geist Mono",
+                          "fontSize": 11,
+                          "fontWeight": "500",
+                          "content": "2 variables selected"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mZRsq",
+                          "name": "Bulk Actions",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "FRjDk",
+                              "name": "Bulk Reveal",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-surface",
+                              "cornerRadius": 5,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "oDp3R",
+                                  "name": "Lbl",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500",
+                                  "content": "Reveal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "p6M7bS",
+                              "name": "Bulk Copy",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-surface",
+                              "cornerRadius": 5,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ePPVM",
+                                  "name": "Lbl",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500",
+                                  "content": "Copy"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ppLpG",
+                              "name": "Bulk Move",
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-surface",
+                              "cornerRadius": 5,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "E58PB",
+                                  "name": "Lbl",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500",
+                                  "content": "Move"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "siPzH",
+                              "name": "Bulk Delete",
+                              "stroke": "$danger-border",
+                              "strokeWidth": 1,
+                              "fill": "$danger-bg",
+                              "cornerRadius": 5,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "aPBuS",
+                                  "name": "Lbl",
+                                  "fill": "$danger",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "500",
+                                  "content": "Delete"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "fyjVM",
                       "name": "Env Rows",
                       "width": "fill_container",
@@ -939,6 +1089,19 @@
                           "gap": 12,
                           "alignItems": "center",
                           "children": [
+                            {
+                              "type": "frame",
+                              "id": "d26VjE",
+                              "name": "Row Checkbox",
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-surface",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center"
+                            },
                             {
                               "type": "frame",
                               "id": "yKYzu",
@@ -1131,6 +1294,34 @@
                           "children": [
                             {
                               "type": "frame",
+                              "id": "A5Gyl",
+                              "name": "Row Checkbox",
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$accent-white",
+                              "strokeWidth": 1,
+                              "fill": "$accent-white",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "eQv1m",
+                                  "name": "Check",
+                                  "width": 10,
+                                  "height": 10,
+                                  "stroke": "$accent-ink",
+                                  "strokeWidth": 2,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "fill": "#00000000",
+                                  "geometry": "M20 6l-11 11-5-5"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
                               "id": "OEnuC",
                               "name": "Key Input",
                               "width": 210,
@@ -1319,6 +1510,34 @@
                           "gap": 12,
                           "alignItems": "center",
                           "children": [
+                            {
+                              "type": "frame",
+                              "id": "HTspy",
+                              "name": "Row Checkbox",
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$accent-white",
+                              "strokeWidth": 1,
+                              "fill": "$accent-white",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "lDntB",
+                                  "name": "Check",
+                                  "width": 10,
+                                  "height": 10,
+                                  "stroke": "$accent-ink",
+                                  "strokeWidth": 2,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "fill": "#00000000",
+                                  "geometry": "M20 6l-11 11-5-5"
+                                }
+                              ]
+                            },
                             {
                               "type": "frame",
                               "id": "T16mP",
@@ -1511,6 +1730,19 @@
                           "children": [
                             {
                               "type": "frame",
+                              "id": "P28yq",
+                              "name": "Row Checkbox",
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-surface",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center"
+                            },
+                            {
+                              "type": "frame",
                               "id": "U2AUc",
                               "name": "Key Input",
                               "width": 210,
@@ -1699,6 +1931,19 @@
                           "gap": 12,
                           "alignItems": "center",
                           "children": [
+                            {
+                              "type": "frame",
+                              "id": "fRMaD",
+                              "name": "Row Checkbox",
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$border-subtle",
+                              "strokeWidth": 1,
+                              "fill": "$bg-surface",
+                              "cornerRadius": 4,
+                              "justifyContent": "center",
+                              "alignItems": "center"
+                            },
                             {
                               "type": "frame",
                               "id": "rFJe0",

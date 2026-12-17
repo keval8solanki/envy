@@ -116,11 +116,11 @@ GPUI + `gpui-kit` workspace implementing the three-pane design from `docs/envy.p
 - **Views:**
   - `Topbar`: `envy` wordmark, root summary, **Scan** button (with scanning spinner/status), **History** drawer toggle, **Settings** button.
   - `Sidebar`: Filter input (`⌘K`), collapsible project sections with `+` (create `.env*` file), `.env*` file rows with dirty dot (`•`) and inline `Rename` / `Delete` icon buttons (shown on active/hovered rows), and scan status footer.
-  - `EnvEditor`: Clean header (`project / .env`), `Undo ⌘Z`, `Redo ⌘R`, `+ Variable`, `Save ⌘S`, scrollable rows with separate `Key` and `Value` inputs, `gpui-kit` icon buttons for `Show/Hide`, `Copy` (copies to clipboard + internal variable clipboard for `Cmd+V` paste), `Move` (opens Transfer Modal), and a **red** `Delete` icon button (triggers confirmation warning), plus footer showing full path, variable count, and dirty state.
+  - `EnvEditor`: Clean header (`project / .env`), `Undo ⌘Z`, `Redo ⌘R`, `+ Variable`, `Save ⌘S`, optional **Bulk Action Bar** when 1+ rows are checked (`Reveal/Hide`, `Copy`, `Move`, red `Delete`), scrollable rows with row selection checkboxes (plus header select-all), separate `Key` and `Value` inputs, `gpui-kit` icon buttons for `Show/Hide`, `Copy` (copies to clipboard + internal variable clipboard for `Cmd+V` paste), `Move` (opens Transfer Modal), and a **red** `Delete` icon button (triggers confirmation warning), plus footer showing full path, variable count, and dirty state.
   - `HistoryDrawer`: Timeline of `VersionEntry` cards with **Restore** button.
   - `SettingsModal`: Scan roots list (`~` default, `+ Add Root`, remove), `Scan on launch` toggle, `.gitignore` ignore patterns editor, `Save & Rescan`.
-  - `TransferModal`: `Move` / `Copy` segmented toggle, searchable target `project / .env*` list, executes transfer (removing from source if `Move`, appending/updating in target, marking affected buffers dirty or saving).
-  - `FileModal` & `DeleteConfirmModal`: Lightweight prompt for **Create `.env*` file** / **Rename `.env*` file**, and a **Delete Confirmation Warning** modal (for deleting a `.env*` file from disk or deleting a variable row) with `Cancel` and red `Delete` confirm button.
+  - `TransferModal`: `Move` / `Copy` segmented toggle, searchable target `project / .env*` list, executes single-variable or multi-variable transfer (removing from source if `Move`, appending/updating in target, marking affected buffers dirty or saving).
+  - `FileModal` & `DeleteConfirmModal`: Lightweight prompt for **Create `.env*` file** / **Rename `.env*` file**, and a **Delete Confirmation Warning** modal for **every** destructive delete (single variable, bulk selected variables, or `.env*` file from disk) with `Cancel` and red `Delete` confirm button.
 
 ---
 
