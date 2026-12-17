@@ -165,6 +165,7 @@ fn resolve_inner(
     result
 }
 
+#[cfg(test)]
 pub fn resolve_value(
     expr: &str,
     current_file: &Path,

@@ -63,7 +63,6 @@ pub enum ActiveModal {
     Settings {
         roots_text: Vec<String>,
         scan_on_launch: bool,
-        ignore_text: String,
     },
     Transfer {
         line_ids: Vec<u64>,
@@ -915,7 +914,6 @@ impl Render for WorkspaceView {
                                         .map(|p| p.display().to_string())
                                         .collect(),
                                     scan_on_launch: this.settings.scan_on_launch,
-                                    ignore_text: ignore,
                                 };
                                 cx.notify();
                             }))
