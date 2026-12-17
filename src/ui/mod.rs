@@ -9,6 +9,7 @@ use crate::history::{HistoryStore, UndoStack, VersionEntry};
 use crate::references::{self, ReferenceCandidate, ReferenceStore};
 use crate::scanner::{self, ProjectGroup};
 use crate::settings::{self, AppSettings, SettingsStore};
+use crate::updater::{self, ReleaseInfo};
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::component::{ActiveTheme, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
@@ -86,6 +87,16 @@ pub struct AutocompleteState {
     pub selected_idx: usize,
 }
 
+pub enum UpdateState {
+    Idle,
+    Checking,
+    UpToDate,
+    Available(ReleaseInfo),
+    Downloading(String),
+    ReadyToRestart(PathBuf),
+    Error(String),
+}
+
 pub struct WorkspaceView {
     pub focus_handle: FocusHandle,
     pub settings_store: SettingsStore,
@@ -101,6 +112,7 @@ pub struct WorkspaceView {
     pub show_history: bool,
     pub is_scanning: bool,
     pub last_refreshed_at: Option<chrono::DateTime<chrono::Local>>,
+    pub update_state: UpdateState,
     pub status_message: Option<String>,
     pub total_files: usize,
     pub filter_input: Entity<InputState>,
@@ -169,6 +181,7 @@ impl WorkspaceView {
             show_history: true,
             is_scanning: false,
             last_refreshed_at: cached_refreshed,
+            update_state: UpdateState::Idle,
             status_message: None,
             total_files: cached_total,
             filter_input,
@@ -805,6 +818,65 @@ impl WorkspaceView {
         self.modal = ActiveModal::None;
         cx.notify();
     }
+
+    pub fn check_for_updates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if matches!(self.update_state, UpdateState::Checking | UpdateState::Downloading(_)) {
+            return;
+        }
+        self.update_state = UpdateState::Checking;
+        cx.notify();
+
+        let bg = cx.background_executor().clone();
+        cx.spawn_in(window, async move |this, cx| {
+            let res = bg.spawn(async move { updater::check_for_update() }).await;
+            let _ = this.update_in(cx, |view, _, cx| {
+                view.update_state = match res {
+                    Ok(Some(info)) => UpdateState::Available(info),
+                    Ok(None) => UpdateState::UpToDate,
+                    Err(e) => UpdateState::Error(e),
+                };
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    pub fn download_update(&mut self, info: ReleaseInfo, window: &mut Window, cx: &mut Context<Self>) {
+        self.update_state = UpdateState::Downloading(info.version.clone());
+        cx.notify();
+
+        let bg = cx.background_executor().clone();
+        let url = info.dmg_url;
+        cx.spawn_in(window, async move |this, cx| {
+            let res = bg.spawn(async move { updater::download_dmg(&url) }).await;
+            let _ = this.update_in(cx, |view, _, cx| {
+                view.update_state = match res {
+                    Ok(dmg_path) => UpdateState::ReadyToRestart(dmg_path),
+                    Err(e) => UpdateState::Error(e),
+                };
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    pub fn restart_to_update(&mut self, dmg_path: PathBuf, cx: &mut Context<Self>) {
+        match updater::apply_dmg_and_restart(&dmg_path) {
+            Ok(()) => {
+                if updater::current_app_bundle().is_some() {
+                    cx.quit();
+                } else {
+                    self.status_message = Some("Opened Envy-update.dmg".into());
+                    self.update_state = UpdateState::Idle;
+                    cx.notify();
+                }
+            }
+            Err(e) => {
+                self.update_state = UpdateState::Error(e);
+                cx.notify();
+            }
+        }
+    }
 }
 
 impl Render for WorkspaceView {
@@ -816,6 +888,115 @@ impl Render for WorkspaceView {
             .map(|p| p.display().to_string())
             .unwrap_or_else(|| "~".into());
         let proj_count = self.projects.len();
+
+        let update_btn = match &self.update_state {
+            UpdateState::Idle => div()
+                .id("btn-update")
+                .px(px(10.0))
+                .py(px(5.0))
+                .rounded(px(6.0))
+                .border_1()
+                .border_color(EnvyColors::border_subtle())
+                .text_xs()
+                .text_color(EnvyColors::text_secondary())
+                .cursor_pointer()
+                .hover(|s| s.bg(EnvyColors::bg_hover()))
+                .on_click(cx.listener(|this, _, window, cx| this.check_for_updates(window, cx)))
+                .child("Check Update")
+                .into_any_element(),
+            UpdateState::Checking => div()
+                .id("btn-update")
+                .px(px(10.0))
+                .py(px(5.0))
+                .rounded(px(6.0))
+                .border_1()
+                .border_color(EnvyColors::border_subtle())
+                .text_xs()
+                .text_color(EnvyColors::text_muted())
+                .child("Checking...")
+                .into_any_element(),
+            UpdateState::UpToDate => div()
+                .id("btn-update")
+                .px(px(10.0))
+                .py(px(5.0))
+                .rounded(px(6.0))
+                .border_1()
+                .border_color(EnvyColors::border_subtle())
+                .text_xs()
+                .text_color(EnvyColors::text_muted())
+                .cursor_pointer()
+                .on_click(cx.listener(|this, _, window, cx| this.check_for_updates(window, cx)))
+                .child(format!("Up to date (v{})", env!("CARGO_PKG_VERSION")))
+                .into_any_element(),
+            UpdateState::Available(info) => {
+                let info_cl = info.clone();
+                div()
+                    .id("btn-update")
+                    .px(px(10.0))
+                    .py(px(5.0))
+                    .rounded(px(6.0))
+                    .bg(EnvyColors::accent_white())
+                    .text_xs()
+                    .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                    .text_color(EnvyColors::accent_ink())
+                    .cursor_pointer()
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.download_update(info_cl.clone(), window, cx);
+                    }))
+                    .child(format!("Download {}", info.version))
+                    .into_any_element()
+            }
+            UpdateState::Downloading(ver) => div()
+                .id("btn-update")
+                .px(px(10.0))
+                .py(px(5.0))
+                .rounded(px(6.0))
+                .border_1()
+                .border_color(EnvyColors::border_strong())
+                .bg(EnvyColors::bg_elevated())
+                .text_xs()
+                .text_color(EnvyColors::text_primary())
+                .child(format!("Downloading {ver}..."))
+                .into_any_element(),
+            UpdateState::ReadyToRestart(dmg) => {
+                let dmg_cl = dmg.clone();
+                div()
+                    .id("btn-update")
+                    .px(px(10.0))
+                    .py(px(5.0))
+                    .rounded(px(6.0))
+                    .bg(EnvyColors::accent_white())
+                    .text_xs()
+                    .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                    .text_color(EnvyColors::accent_ink())
+                    .cursor_pointer()
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.restart_to_update(dmg_cl.clone(), cx);
+                    }))
+                    .child("Restart to Update")
+                    .into_any_element()
+            }
+            UpdateState::Error(msg) => {
+                let err_hint = msg.clone();
+                div()
+                    .id("btn-update")
+                    .px(px(10.0))
+                    .py(px(5.0))
+                    .rounded(px(6.0))
+                    .bg(EnvyColors::danger_bg())
+                    .border_1()
+                    .border_color(EnvyColors::danger_border())
+                    .text_xs()
+                    .text_color(EnvyColors::danger())
+                    .cursor_pointer()
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.status_message = Some(err_hint.clone());
+                        this.check_for_updates(window, cx);
+                    }))
+                    .child("Update Failed · Retry")
+                    .into_any_element()
+            }
+        };
 
         let topbar = h_flex()
             .h(px(44.0))
@@ -842,6 +1023,7 @@ impl Render for WorkspaceView {
                 h_flex()
                     .gap(px(8.0))
                     .items_center()
+                    .child(update_btn)
                     .child(
                         div()
                             .id("btn-refresh")

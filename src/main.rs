@@ -4,6 +4,7 @@ mod references;
 mod scanner;
 mod settings;
 mod ui;
+mod updater;
 
 use gpui_kit::component::Root;
 use gpui_kit::{App, AppContext, Bounds, TaskExt, WindowBounds, WindowOptions, px, size};
