@@ -11,7 +11,8 @@ use crate::scanner::{self, ProjectGroup};
 use crate::settings::{self, AppSettings, SettingsStore};
 use crate::updater::{self, ReleaseInfo};
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
-use gpui_kit::component::{ActiveTheme, h_flex, v_flex};
+use gpui_kit::component::spinner::Spinner;
+use gpui_kit::component::{ActiveTheme, Sizable, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
     App, AppContext, ClipboardItem, Context, Entity, FocusHandle, Focusable, InteractiveElement,
@@ -1040,10 +1041,12 @@ impl Render for WorkspaceView {
                     .items_center()
                     .child(update_btn)
                     .child(
-                        div()
+                        h_flex()
                             .id("btn-refresh")
                             .px(px(10.0))
                             .py(px(5.0))
+                            .gap(px(6.0))
+                            .items_center()
                             .rounded(px(6.0))
                             .border_1()
                             .border_color(EnvyColors::border_subtle())
@@ -1054,7 +1057,10 @@ impl Render for WorkspaceView {
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.refresh_workspace(window, cx);
                             }))
-                            .child(if self.is_scanning { "Scanning..." } else { "Refresh" }),
+                            .when(self.is_scanning, |el| {
+                                el.child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
+                            })
+                            .child("Refresh"),
                     )
                     .child(
                         div()
@@ -1153,19 +1159,22 @@ impl Render for WorkspaceView {
             .child(modals::render_modals(self, cx))
             .when(self.is_scanning && !self.projects.is_empty(), |el| {
                 el.child(
-                    div()
+                    h_flex()
                         .absolute()
                         .bottom(px(16.0))
                         .right(px(16.0))
                         .px(px(12.0))
                         .py(px(8.0))
+                        .gap(px(8.0))
+                        .items_center()
                         .rounded(px(8.0))
                         .bg(EnvyColors::bg_elevated())
                         .border_1()
                         .border_color(EnvyColors::border_strong())
                         .text_xs()
                         .text_color(EnvyColors::text_primary())
-                        .child("Scanning directories in background..."),
+                        .child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
+                        .child("Scanning..."),
                 )
             })
     }
