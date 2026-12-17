@@ -98,6 +98,7 @@ pub fn parse_ref_name(expr: &str) -> Option<&str> {
 fn resolve_inner(
     expr: &str,
     current_file: &Path,
+    current_key: Option<&str>,
     all_docs: &HashMap<PathBuf, EnvDocument>,
     refs: &ReferenceStore,
     visited: &mut HashSet<(PathBuf, String)>,
@@ -106,12 +107,16 @@ fn resolve_inner(
         return Ok(None);
     };
 
-    // Check current file first, then other scanned files
-    let found = if let Some(doc) = all_docs.get(current_file) {
-        doc.pairs()
-            .into_iter()
-            .find(|(_, _, k, _)| *k == target_key)
-            .map(|(_, _, _, v)| (current_file.to_path_buf(), v.to_string()))
+    // Check current file first (unless referencing the exact same key in the same file),
+    // then other scanned files.
+    let same_key_in_current = current_key == Some(target_key);
+    let found = if !same_key_in_current {
+        all_docs.get(current_file).and_then(|doc| {
+            doc.pairs()
+                .into_iter()
+                .find(|(_, _, k, _)| *k == target_key)
+                .map(|(_, _, _, v)| (current_file.to_path_buf(), v.to_string()))
+        })
     } else {
         None
     }
@@ -141,7 +146,14 @@ fn resolve_inner(
     }
 
     let result = if let Some(nested_expr) = refs.get(&target_file, target_key) {
-        match resolve_inner(nested_expr, &target_file, all_docs, refs, visited)? {
+        match resolve_inner(
+            nested_expr,
+            &target_file,
+            Some(target_key),
+            all_docs,
+            refs,
+            visited,
+        )? {
             Some(v) => Ok(Some(v)),
             None => Ok(Some(raw_val)),
         }
@@ -159,8 +171,18 @@ pub fn resolve_value(
     all_docs: &HashMap<PathBuf, EnvDocument>,
     refs: &ReferenceStore,
 ) -> Result<Option<String>, String> {
+    resolve_value_for_key(expr, current_file, None, all_docs, refs)
+}
+
+pub fn resolve_value_for_key(
+    expr: &str,
+    current_file: &Path,
+    current_key: Option<&str>,
+    all_docs: &HashMap<PathBuf, EnvDocument>,
+    refs: &ReferenceStore,
+) -> Result<Option<String>, String> {
     let mut visited = HashSet::new();
-    resolve_inner(expr, current_file, all_docs, refs, &mut visited)
+    resolve_inner(expr, current_file, current_key, all_docs, refs, &mut visited)
 }
 
 pub fn collect_candidates(
@@ -197,7 +219,9 @@ pub fn propagate_references(
     for (file_path, key_map) in refs.entries() {
         let mut file_dirty = false;
         for (key, expr) in key_map {
-            if let Ok(Some(resolved)) = resolve_value(expr, file_path, &snapshot, refs) {
+            if let Ok(Some(resolved)) =
+                resolve_value_for_key(expr, file_path, Some(key.as_str()), &snapshot, refs)
+            {
                 if let Some(doc) = docs.get_mut(file_path) {
                     let current = doc
                         .pairs()
@@ -261,5 +285,12 @@ mod tests {
         docs.get_mut(&file_a).unwrap().upsert_pair("X".into(), "".into());
         docs.get_mut(&file_a).unwrap().upsert_pair("Y".into(), "".into());
         assert!(resolve_value("$X", &file_a, &docs, &refs).is_err());
+
+        // Same-name cross-file reference: file_b has NAME=$NAME, file_a has NAME=alice
+        docs.get_mut(&file_a).unwrap().upsert_pair("NAME".into(), "alice".into());
+        docs.get_mut(&file_b).unwrap().upsert_pair("NAME".into(), "$NAME".into());
+        refs.set(&file_b, "NAME".into(), "$NAME".into());
+        let same_name = resolve_value_for_key("$NAME", &file_b, Some("NAME"), &docs, &refs).unwrap();
+        assert_eq!(same_name, Some("alice".to_string()));
     }
 }

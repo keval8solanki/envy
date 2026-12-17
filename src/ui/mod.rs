@@ -247,8 +247,11 @@ impl WorkspaceView {
         let mut docs_map: HashMap<PathBuf, EnvDocument> = HashMap::new();
         for proj in &self.projects {
             for f in &proj.files {
-                if let Some(buf) = self.buffers.get(&f.path) {
-                    docs_map.insert(f.path.clone(), buf.doc.clone());
+                let is_dirty = self.buffers.get(&f.path).map(|b| b.dirty).unwrap_or(false);
+                if is_dirty {
+                    if let Some(buf) = self.buffers.get(&f.path) {
+                        docs_map.insert(f.path.clone(), buf.doc.clone());
+                    }
                 } else if let Ok(raw) = fs::read_to_string(&f.path) {
                     docs_map.insert(f.path.clone(), EnvDocument::parse(f.path.clone(), &raw));
                 }
@@ -514,7 +517,13 @@ impl WorkspaceView {
                 } else {
                     self.autocomplete = None;
                 }
-                if let Ok(Some(_)) = references::resolve_value(&new_val, file_path, &all_docs, &self.ref_store) {
+                if let Ok(Some(_)) = references::resolve_value_for_key(
+                    &new_val,
+                    file_path,
+                    Some(&k),
+                    &all_docs,
+                    &self.ref_store,
+                ) {
                     self.ref_store.set(file_path, k, new_val);
                 } else {
                     self.ref_store.remove(file_path, &k);
@@ -590,15 +599,28 @@ impl WorkspaceView {
             }
         }
 
-        let all_docs: HashMap<PathBuf, EnvDocument> = self
-            .buffers
-            .iter()
-            .map(|(p, b)| (p.clone(), b.doc.clone()))
-            .collect();
+        // Refetch latest disk contents for non-dirty workspace files so references
+        // always resolve against the most up-to-date values on disk.
+        let mut all_docs: HashMap<PathBuf, EnvDocument> = HashMap::new();
+        for (p, b) in &self.buffers {
+            if p != &file_path && !b.dirty {
+                if let Ok(raw) = fs::read_to_string(p) {
+                    all_docs.insert(p.clone(), EnvDocument::parse(p.clone(), &raw));
+                    continue;
+                }
+            }
+            all_docs.insert(p.clone(), b.doc.clone());
+        }
 
         for (_, k, v) in &live_pairs {
             if v.starts_with('$') {
-                if let Ok(Some(_)) = references::resolve_value(v, &file_path, &all_docs, &self.ref_store) {
+                if let Ok(Some(_)) = references::resolve_value_for_key(
+                    v,
+                    &file_path,
+                    Some(k),
+                    &all_docs,
+                    &self.ref_store,
+                ) {
                     self.ref_store.set(&file_path, k.clone(), v.clone());
                 } else {
                     self.ref_store.remove(&file_path, k);
@@ -613,7 +635,13 @@ impl WorkspaceView {
             for line in &mut disk_doc.lines {
                 if let EnvLine::Pair { key, value, .. } = line {
                     if let Some(expr) = self.ref_store.get(&file_path, key) {
-                        if let Ok(Some(resolved)) = references::resolve_value(expr, &file_path, &all_docs, &self.ref_store) {
+                        if let Ok(Some(resolved)) = references::resolve_value_for_key(
+                            expr,
+                            &file_path,
+                            Some(key),
+                            &all_docs,
+                            &self.ref_store,
+                        ) {
                             *value = resolved;
                         }
                     }
@@ -625,6 +653,8 @@ impl WorkspaceView {
                 cx.notify();
                 return;
             }
+            // Keep buf.doc synced with the resolved disk content while val_input keeps showing $REF
+            buf.doc = disk_doc;
             let _ = self.ref_store.save();
             if let Ok(hist) = self.history_store.append(&file_path, &content) {
                 buf.history = hist;
