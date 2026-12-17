@@ -2001,7 +2001,7 @@
                   "type": "frame",
                   "id": "lh3qA",
                   "name": "History Drawer",
-                  "width": 270,
+                  "width": 300,
                   "height": "fill_container",
                   "stroke": "$border-subtle",
                   "strokeWidth": {
@@ -2009,12 +2009,12 @@
                   },
                   "fill": "$bg-surface",
                   "layout": "vertical",
-                  "gap": 12,
-                  "padding": 16,
+                  "gap": 10,
+                  "padding": 14,
                   "children": [
                     {
                       "type": "frame",
-                      "id": "IO2nN",
+                      "id": "toeXU",
                       "name": "History Header",
                       "width": "fill_container",
                       "justifyContent": "space_between",
@@ -2022,7 +2022,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "E4pV1D",
+                          "id": "nhdM3",
                           "name": "Title",
                           "fill": "$text-primary",
                           "fontFamily": "Inter",
@@ -2032,7 +2032,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "P0qY7",
+                          "id": "K2gcot",
                           "name": "Close",
                           "fill": "$text-muted",
                           "fontFamily": "Inter",
@@ -2044,7 +2044,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "X6kOry",
+                      "id": "COW9W",
                       "name": "Version Unsaved draft",
                       "width": "fill_container",
                       "stroke": "$border-strong",
@@ -2052,44 +2052,135 @@
                       "fill": "$bg-elevated",
                       "cornerRadius": 6,
                       "layout": "vertical",
-                      "gap": 6,
+                      "gap": 8,
                       "padding": 10,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "pxxVX",
+                          "id": "vxcSK",
                           "name": "Top",
                           "width": "fill_container",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "tkqGz",
-                              "name": "Time",
-                              "fill": "$text-primary",
-                              "fontFamily": "Geist Mono",
-                              "fontSize": 11,
-                              "fontWeight": "500",
-                              "content": "Unsaved draft"
+                              "type": "frame",
+                              "id": "K29ZZ4",
+                              "name": "Meta",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "C7nvMF",
+                                  "name": "Time",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "500",
+                                  "content": "Unsaved draft"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "L1gBn",
+                                  "name": "Stat",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "+1 -1"
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "text",
-                          "id": "rBbFC",
-                          "name": "Desc",
-                          "fill": "$text-secondary",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "Edited STRIPE_SECRET"
+                          "type": "frame",
+                          "id": "ZdMzs",
+                          "name": "Diff Block",
+                          "width": "fill_container",
+                          "cornerRadius": 4,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "na3ou",
+                              "name": "Diff Line",
+                              "width": "fill_container",
+                              "fill": "$diff-del-bg",
+                              "gap": 6,
+                              "padding": [
+                                3,
+                                6
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "oTnEg",
+                                  "name": "Op",
+                                  "fill": "$diff-del",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "-"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "S8BJPb",
+                                  "name": "Code",
+                                  "fill": "$diff-del",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "STRIPE_SECRET=sk_live_51N9..."
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "APlJH",
+                              "name": "Diff Line",
+                              "width": "fill_container",
+                              "fill": "$diff-add-bg",
+                              "gap": 6,
+                              "padding": [
+                                3,
+                                6
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "p24XX",
+                                  "name": "Op",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "+"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "rQnc4",
+                                  "name": "Code",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "STRIPE_SECRET=sk_live_51N9x..."
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "W6SCD",
+                      "id": "kfqtd",
                       "name": "Version Today, 20:42",
                       "width": "fill_container",
                       "stroke": "$border-subtle",
@@ -2097,42 +2188,62 @@
                       "fill": "$bg-app",
                       "cornerRadius": 6,
                       "layout": "vertical",
-                      "gap": 6,
+                      "gap": 8,
                       "padding": 10,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "F0F7er",
+                          "id": "swy1S",
                           "name": "Top",
                           "width": "fill_container",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "uLZCX",
-                              "name": "Time",
-                              "fill": "$text-primary",
-                              "fontFamily": "Geist Mono",
-                              "fontSize": 11,
-                              "fontWeight": "500",
-                              "content": "Today, 20:42"
+                              "type": "frame",
+                              "id": "fdTgT",
+                              "name": "Meta",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "XKlrY",
+                                  "name": "Time",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "500",
+                                  "content": "Today, 20:42"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Y1GxSL",
+                                  "name": "Stat",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "+1"
+                                }
+                              ]
                             },
                             {
                               "type": "frame",
-                              "id": "FLvXh",
+                              "id": "X5kt3W",
                               "name": "Restore",
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
+                              "fill": "$bg-surface",
                               "cornerRadius": 4,
                               "padding": [
                                 2,
-                                6
+                                7
                               ],
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "CUmZx",
+                                  "id": "X1PRg",
                                   "name": "Restore Lbl",
                                   "fill": "$text-secondary",
                                   "fontFamily": "Inter",
@@ -2145,20 +2256,57 @@
                           ]
                         },
                         {
-                          "type": "text",
-                          "id": "M3JfD",
-                          "name": "Desc",
-                          "fill": "$text-secondary",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "Added REDIS_URL"
+                          "type": "frame",
+                          "id": "lr1Vk",
+                          "name": "Diff Block",
+                          "width": "fill_container",
+                          "cornerRadius": 4,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "R8BJT",
+                              "name": "Diff Line",
+                              "width": "fill_container",
+                              "fill": "$diff-add-bg",
+                              "gap": 6,
+                              "padding": [
+                                3,
+                                6
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "lu7xF",
+                                  "name": "Op",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "+"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "nS8QG",
+                                  "name": "Code",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "REDIS_URL=redis://localhost:6379"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "zbON7",
+                      "id": "kI5Sr",
                       "name": "Version Today, 19:15",
                       "width": "fill_container",
                       "stroke": "$border-subtle",
@@ -2166,42 +2314,62 @@
                       "fill": "$bg-app",
                       "cornerRadius": 6,
                       "layout": "vertical",
-                      "gap": 6,
+                      "gap": 8,
                       "padding": 10,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "kC293",
+                          "id": "XN33y",
                           "name": "Top",
                           "width": "fill_container",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "jQpPQ",
-                              "name": "Time",
-                              "fill": "$text-primary",
-                              "fontFamily": "Geist Mono",
-                              "fontSize": 11,
-                              "fontWeight": "500",
-                              "content": "Today, 19:15"
+                              "type": "frame",
+                              "id": "r7EBe",
+                              "name": "Meta",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "WydA8",
+                                  "name": "Time",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "500",
+                                  "content": "Today, 19:15"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "YXbQL",
+                                  "name": "Stat",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "+1 -1"
+                                }
+                              ]
                             },
                             {
                               "type": "frame",
-                              "id": "u36ELW",
+                              "id": "oCc2Y",
                               "name": "Restore",
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
+                              "fill": "$bg-surface",
                               "cornerRadius": 4,
                               "padding": [
                                 2,
-                                6
+                                7
                               ],
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "r0GTs9",
+                                  "id": "yWfgR",
                                   "name": "Restore Lbl",
                                   "fill": "$text-secondary",
                                   "fontFamily": "Inter",
@@ -2214,20 +2382,92 @@
                           ]
                         },
                         {
-                          "type": "text",
-                          "id": "KuhJ5",
-                          "name": "Desc",
-                          "fill": "$text-secondary",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "PORT 3000 → 8080"
+                          "type": "frame",
+                          "id": "PGqHM",
+                          "name": "Diff Block",
+                          "width": "fill_container",
+                          "cornerRadius": 4,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "qMDzD",
+                              "name": "Diff Line",
+                              "width": "fill_container",
+                              "fill": "$diff-del-bg",
+                              "gap": 6,
+                              "padding": [
+                                3,
+                                6
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "fDWKx",
+                                  "name": "Op",
+                                  "fill": "$diff-del",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "-"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "KsJHi",
+                                  "name": "Code",
+                                  "fill": "$diff-del",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "PORT=3000"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "VhJJe",
+                              "name": "Diff Line",
+                              "width": "fill_container",
+                              "fill": "$diff-add-bg",
+                              "gap": 6,
+                              "padding": [
+                                3,
+                                6
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "i4aatP",
+                                  "name": "Op",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "+"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "UayCA",
+                                  "name": "Code",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "PORT=8080"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "HICIC",
+                      "id": "hc81i",
                       "name": "Version Yesterday, 14:08",
                       "width": "fill_container",
                       "stroke": "$border-subtle",
@@ -2235,42 +2475,62 @@
                       "fill": "$bg-app",
                       "cornerRadius": 6,
                       "layout": "vertical",
-                      "gap": 6,
+                      "gap": 8,
                       "padding": 10,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "X6gi8",
+                          "id": "U4cXc",
                           "name": "Top",
                           "width": "fill_container",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "vpc4X",
-                              "name": "Time",
-                              "fill": "$text-primary",
-                              "fontFamily": "Geist Mono",
-                              "fontSize": 11,
-                              "fontWeight": "500",
-                              "content": "Yesterday, 14:08"
+                              "type": "frame",
+                              "id": "tCd4s",
+                              "name": "Meta",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "SOTzm",
+                                  "name": "Time",
+                                  "fill": "$text-primary",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 11,
+                                  "fontWeight": "500",
+                                  "content": "Yesterday, 14:08"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "xlKTx",
+                                  "name": "Stat",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "+4"
+                                }
+                              ]
                             },
                             {
                               "type": "frame",
-                              "id": "f3nnC",
+                              "id": "RiXjN",
                               "name": "Restore",
                               "stroke": "$border-subtle",
                               "strokeWidth": 1,
+                              "fill": "$bg-surface",
                               "cornerRadius": 4,
                               "padding": [
                                 2,
-                                6
+                                7
                               ],
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "b17ai",
+                                  "id": "E9kYD",
                                   "name": "Restore Lbl",
                                   "fill": "$text-secondary",
                                   "fontFamily": "Inter",
@@ -2283,14 +2543,86 @@
                           ]
                         },
                         {
-                          "type": "text",
-                          "id": "rFoeW",
-                          "name": "Desc",
-                          "fill": "$text-secondary",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "Initial scan snapshot"
+                          "type": "frame",
+                          "id": "w3hVU",
+                          "name": "Diff Block",
+                          "width": "fill_container",
+                          "cornerRadius": 4,
+                          "layout": "vertical",
+                          "gap": 2,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "qAu9L",
+                              "name": "Diff Line",
+                              "width": "fill_container",
+                              "fill": "$diff-add-bg",
+                              "gap": 6,
+                              "padding": [
+                                3,
+                                6
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "JXMa2",
+                                  "name": "Op",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "+"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "j4qwK7",
+                                  "name": "Code",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "DATABASE_URL=postgres://..."
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "FteoC",
+                              "name": "Diff Line",
+                              "width": "fill_container",
+                              "fill": "$diff-add-bg",
+                              "gap": 6,
+                              "padding": [
+                                3,
+                                6
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "iidTI",
+                                  "name": "Op",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "600",
+                                  "content": "+"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "FMlO3",
+                                  "name": "Code",
+                                  "fill": "$diff-add",
+                                  "fontFamily": "Geist Mono",
+                                  "fontSize": 10,
+                                  "fontWeight": "normal",
+                                  "content": "OPENAI_API_KEY=sk-..."
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -3259,6 +3591,22 @@
     "danger-border": {
       "type": "color",
       "value": "#451A1E"
+    },
+    "diff-add": {
+      "type": "color",
+      "value": "#22C55E"
+    },
+    "diff-add-bg": {
+      "type": "color",
+      "value": "#0E1A12"
+    },
+    "diff-del": {
+      "type": "color",
+      "value": "#EF4444"
+    },
+    "diff-del-bg": {
+      "type": "color",
+      "value": "#1C1012"
     }
   },
   "fileToken": "b7a56499-c72c-403f-8d80-ae6d6f655e67"
