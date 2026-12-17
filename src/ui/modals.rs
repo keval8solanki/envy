@@ -1,6 +1,6 @@
 use super::theme::EnvyColors;
 use super::{ActiveModal, DeleteTarget, WorkspaceView};
-use crate::env_file::{self, EnvLine};
+use crate::env_file::EnvLine;
 use crate::settings::{self, AppSettings};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::input::{Input, Textarea};
@@ -566,26 +566,18 @@ fn render_file_modal(
                         .on_click(cx.listener(move |this, _, window, cx| {
                             let name = this.modal_input.read(cx).value().to_string();
                             if let Some(root) = &create_root {
-                                match env_file::create_env_file(root, &name) {
-                                    Ok(new_path) => {
-                                        this.active_file = Some(new_path);
+                                match this.create_file_instant(root, &name, window, cx) {
+                                    Ok(()) => {
                                         this.modal = ActiveModal::None;
-                                        this.refresh_workspace(window, cx);
                                     }
                                     Err(e) => {
                                         this.status_message = Some(format!("Create failed: {e}"));
                                     }
                                 }
                             } else if let Some(old) = &rename_old {
-                                match env_file::rename_env_file(old, &name) {
-                                    Ok(new_path) => {
-                                        this.ref_store.rename_file(old, &new_path);
-                                        let _ = this.ref_store.save();
-                                        if this.active_file.as_ref() == Some(old) {
-                                            this.active_file = Some(new_path);
-                                        }
+                                match this.rename_file_instant(old, &name, window, cx) {
+                                    Ok(()) => {
                                         this.modal = ActiveModal::None;
-                                        this.refresh_workspace(window, cx);
                                     }
                                     Err(e) => {
                                         this.status_message = Some(format!("Rename failed: {e}"));

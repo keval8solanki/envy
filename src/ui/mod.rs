@@ -27,6 +27,7 @@ actions!(envy, [SaveFile, UndoEdit, RedoEdit, FocusFilter]);
 pub fn register_keybindings(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("cmd-s", SaveFile, None),
+        KeyBinding::new("cmd-s", SaveFile, Some("Input")),
         KeyBinding::new("cmd-z", UndoEdit, None),
         KeyBinding::new("cmd-r", RedoEdit, None),
         KeyBinding::new("cmd-k", FocusFilter, None),
@@ -89,6 +90,7 @@ pub struct AutocompleteState {
 pub struct WorkspaceView {
     pub focus_handle: FocusHandle,
     pub settings_store: SettingsStore,
+    pub config_dir: PathBuf,
     pub history_store: HistoryStore,
     pub ref_store: ReferenceStore,
     pub settings: AppSettings,
@@ -145,21 +147,25 @@ impl WorkspaceView {
             }
         });
 
+        let cached_projects = scanner::load_scan_cache(&base_dir).unwrap_or_default();
+        let cached_total: usize = cached_projects.iter().map(|p| p.files.len()).sum();
+
         let mut view = Self {
             focus_handle: cx.focus_handle(),
             settings_store,
+            config_dir: base_dir,
             history_store,
             ref_store,
             settings,
             ignore_text,
-            projects: Vec::new(),
+            projects: cached_projects,
             collapsed_projects: HashSet::new(),
             buffers: HashMap::new(),
             active_file: None,
             show_history: true,
             is_scanning: false,
             status_message: None,
-            total_files: 0,
+            total_files: cached_total,
             filter_input,
             filter_query: String::new(),
             modal: ActiveModal::None,
@@ -171,6 +177,26 @@ impl WorkspaceView {
             _subs: vec![filter_sub],
         };
 
+        // Immediately hydrate buffers from cached project list so previous data appears instantly
+        if !view.projects.is_empty() {
+            let projects_clone = view.projects.clone();
+            for proj in &projects_clone {
+                for f in &proj.files {
+                    if let Ok(raw) = fs::read_to_string(&f.path) {
+                        let doc = EnvDocument::parse(f.path.clone(), &raw);
+                        let history = view.history_store.load(&f.path).unwrap_or_default();
+                        let buf = view.build_buffer(doc, history, false, window, cx);
+                        view.buffers.insert(f.path.clone(), buf);
+                    }
+                }
+            }
+            view.active_file = view
+                .projects
+                .first()
+                .and_then(|p| p.files.first())
+                .map(|f| f.path.clone());
+        }
+
         if view.settings.scan_on_launch {
             view.refresh_workspace(window, cx);
         }
@@ -179,10 +205,37 @@ impl WorkspaceView {
     }
 
     pub fn refresh_workspace(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.is_scanning {
+            return;
+        }
         self.is_scanning = true;
-        let scan = scanner::scan_workspace(&self.settings.scan_roots, &self.ignore_text);
+        self.status_message = Some("Scanning directories...".into());
+        cx.notify();
+
+        let roots = self.settings.scan_roots.clone();
+        let ignore_text = self.ignore_text.clone();
+        let bg = cx.background_executor().clone();
+
+        cx.spawn_in(window, async move |this, cx| {
+            let scan = bg
+                .spawn(async move { scanner::scan_workspace(&roots, &ignore_text) })
+                .await;
+            let _ = this.update_in(cx, |view, window, cx| {
+                view.apply_scan_result(scan, window, cx);
+            });
+        })
+        .detach();
+    }
+
+    pub fn apply_scan_result(
+        &mut self,
+        scan: scanner::ScanResult,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.projects = scan.projects;
         self.total_files = scan.total_files;
+        scanner::save_scan_cache(&self.config_dir, &self.projects);
 
         let mut docs_map: HashMap<PathBuf, EnvDocument> = HashMap::new();
         for proj in &self.projects {
@@ -218,7 +271,11 @@ impl WorkspaceView {
             }
         }
 
-        if self.active_file.is_none() || !self.buffers.contains_key(self.active_file.as_ref().unwrap()) {
+        if self.active_file.is_none()
+            || !self
+                .buffers
+                .contains_key(self.active_file.as_ref().unwrap())
+        {
             self.active_file = self
                 .projects
                 .first()
@@ -237,6 +294,78 @@ impl WorkspaceView {
             ))
         };
         cx.notify();
+    }
+
+    pub fn create_file_instant(
+        &mut self,
+        project_root: &PathBuf,
+        filename: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
+        let new_path = env_file::create_env_file(project_root, filename).map_err(|e| e.to_string())?;
+        let fname = new_path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| filename.to_string());
+
+        let doc = EnvDocument::parse(new_path.clone(), "");
+        let buf = self.build_buffer(doc, Vec::new(), false, window, cx);
+        self.buffers.insert(new_path.clone(), buf);
+
+        if let Some(proj) = self.projects.iter_mut().find(|p| &p.root == project_root) {
+            proj.files.push(scanner::EnvFileEntry {
+                path: new_path.clone(),
+                filename: fname,
+            });
+            proj.files
+                .sort_by(|a, b| a.filename.cmp(&b.filename).then(a.path.cmp(&b.path)));
+        }
+        self.total_files = self.projects.iter().map(|p| p.files.len()).sum();
+        self.active_file = Some(new_path);
+        scanner::save_scan_cache(&self.config_dir, &self.projects);
+        cx.notify();
+        Ok(())
+    }
+
+    pub fn rename_file_instant(
+        &mut self,
+        old_path: &PathBuf,
+        new_filename: &str,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
+        let new_path = env_file::rename_env_file(old_path, new_filename).map_err(|e| e.to_string())?;
+        let fname = new_path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| new_filename.to_string());
+
+        self.ref_store.rename_file(old_path, &new_path);
+        let _ = self.ref_store.save();
+
+        if let Some(mut buf) = self.buffers.remove(old_path) {
+            buf.doc.path = new_path.clone();
+            self.buffers.insert(new_path.clone(), buf);
+        }
+
+        for proj in &mut self.projects {
+            for f in &mut proj.files {
+                if &f.path == old_path {
+                    f.path = new_path.clone();
+                    f.filename = fname.clone();
+                }
+            }
+            proj.files
+                .sort_by(|a, b| a.filename.cmp(&b.filename).then(a.path.cmp(&b.path)));
+        }
+
+        if self.active_file.as_ref() == Some(old_path) {
+            self.active_file = Some(new_path);
+        }
+        scanner::save_scan_cache(&self.config_dir, &self.projects);
+        cx.notify();
+        Ok(())
     }
 
     pub fn build_buffer(
@@ -421,11 +550,54 @@ impl WorkspaceView {
 
     pub fn save_active_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(file_path) = self.active_file.clone() else { return; };
+
+        // Sync directly from InputState entities so no typed keystroke is ever missed
+        let live_pairs: Vec<(u64, String, String)> = if let Some(buf) = self.buffers.get(&file_path) {
+            buf.row_inputs
+                .iter()
+                .map(|r| {
+                    (
+                        r.line_id,
+                        r.key_input.read(cx).value().to_string(),
+                        r.val_input.read(cx).value().to_string(),
+                    )
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+
+        if let Some(buf) = self.buffers.get_mut(&file_path) {
+            for (lid, k, v) in &live_pairs {
+                for line in &mut buf.doc.lines {
+                    if let EnvLine::Pair { id, key, value, .. } = line {
+                        if id == lid {
+                            *key = k.clone();
+                            *value = v.clone();
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
         let all_docs: HashMap<PathBuf, EnvDocument> = self
             .buffers
             .iter()
             .map(|(p, b)| (p.clone(), b.doc.clone()))
             .collect();
+
+        for (_, k, v) in &live_pairs {
+            if v.starts_with('$') {
+                if let Ok(Some(_)) = references::resolve_value(v, &file_path, &all_docs, &self.ref_store) {
+                    self.ref_store.set(&file_path, k.clone(), v.clone());
+                } else {
+                    self.ref_store.remove(&file_path, k);
+                }
+            } else {
+                self.ref_store.remove(&file_path, k);
+            }
+        }
 
         if let Some(buf) = self.buffers.get_mut(&file_path) {
             let mut disk_doc = buf.doc.clone();
@@ -575,10 +747,19 @@ impl WorkspaceView {
                     self.buffers.remove(&path);
                     self.ref_store.remove_file(&path);
                     let _ = self.ref_store.save();
-                    if self.active_file.as_ref() == Some(&path) {
-                        self.active_file = None;
+                    for proj in &mut self.projects {
+                        proj.files.retain(|f| f.path != path);
                     }
-                    self.refresh_workspace(window, cx);
+                    self.projects.retain(|p| !p.files.is_empty());
+                    self.total_files = self.projects.iter().map(|p| p.files.len()).sum();
+                    if self.active_file.as_ref() == Some(&path) {
+                        self.active_file = self
+                            .projects
+                            .first()
+                            .and_then(|p| p.files.first())
+                            .map(|f| f.path.clone());
+                    }
+                    scanner::save_scan_cache(&self.config_dir, &self.projects);
                 }
             }
         }
@@ -731,5 +912,22 @@ impl Render for WorkspaceView {
                     .when(self.show_history, |el| el.child(history_drawer::render_history_drawer(self, cx))),
             )
             .child(modals::render_modals(self, cx))
+            .when(self.is_scanning && !self.projects.is_empty(), |el| {
+                el.child(
+                    div()
+                        .absolute()
+                        .bottom(px(44.0))
+                        .right(px(20.0))
+                        .px(px(12.0))
+                        .py(px(8.0))
+                        .rounded(px(8.0))
+                        .bg(EnvyColors::bg_elevated())
+                        .border_1()
+                        .border_color(EnvyColors::border_strong())
+                        .text_xs()
+                        .text_color(EnvyColors::text_primary())
+                        .child("Scanning directories in background..."),
+                )
+            })
     }
 }

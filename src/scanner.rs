@@ -1,15 +1,17 @@
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use ignore::WalkBuilder;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::fs;
 use std::path::{Path, PathBuf};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EnvFileEntry {
     pub path: PathBuf,
     pub filename: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectGroup {
     pub name: String,
     pub root: PathBuf,
@@ -122,6 +124,25 @@ pub fn scan_workspace(roots: &[PathBuf], ignore_patterns: &str) -> ScanResult {
         projects,
         total_files,
         skipped_errors,
+    }
+}
+
+pub fn load_scan_cache(base_dir: &Path) -> Option<Vec<ProjectGroup>> {
+    let path = base_dir.join("scan_cache.json");
+    let raw = fs::read_to_string(path).ok()?;
+    let mut projects: Vec<ProjectGroup> = serde_json::from_str(&raw).ok()?;
+    for proj in &mut projects {
+        proj.files.retain(|f| f.path.exists());
+    }
+    projects.retain(|p| !p.files.is_empty());
+    Some(projects)
+}
+
+pub fn save_scan_cache(base_dir: &Path, projects: &[ProjectGroup]) {
+    let _ = fs::create_dir_all(base_dir);
+    let path = base_dir.join("scan_cache.json");
+    if let Ok(json) = serde_json::to_string_pretty(projects) {
+        let _ = fs::write(path, json);
     }
 }
 

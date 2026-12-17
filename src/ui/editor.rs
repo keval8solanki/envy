@@ -12,18 +12,32 @@ use gpui_kit::{
 
 pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> impl IntoElement {
     let Some(active_path) = view.active_file.as_ref() else {
+        let msg = if view.is_scanning {
+            "Scanning directories for .env* files..."
+        } else {
+            "Select a .env file or click Refresh to scan."
+        };
         return v_flex()
             .flex_1()
             .h_full()
             .bg(EnvyColors::bg_app())
             .items_center()
             .justify_center()
+            .gap(px(8.0))
             .child(
                 div()
                     .text_sm()
-                    .text_color(EnvyColors::text_muted())
-                    .child("Select a .env file or click Refresh to scan."),
+                    .text_color(EnvyColors::text_primary())
+                    .child(msg),
             )
+            .when(view.is_scanning, |el| {
+                el.child(
+                    div()
+                        .text_xs()
+                        .text_color(EnvyColors::text_muted())
+                        .child("This may take a few seconds on first launch."),
+                )
+            })
             .into_any_element();
     };
 
