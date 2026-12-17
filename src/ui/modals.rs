@@ -211,7 +211,7 @@ fn render_settings_modal(
                 .child(
                     v_flex()
                         .gap(px(6.0))
-                        .child(div().text_xs().text_color(EnvyColors::text_muted()).child("IGNORE PATTERNS (.gitignore syntax)"))
+                        .child(div().text_xs().text_color(EnvyColors::text_muted()).child("EXCLUDE PATTERNS (.gitignore syntax)"))
                         .child(div().h(px(140.0)).child(Textarea::new(&view.settings_ignore_input))),
                 ),
         )
