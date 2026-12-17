@@ -1,0 +1,142 @@
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::io;
+use std::path::PathBuf;
+
+pub const DEFAULT_IGNORE_PATTERNS: &str = "\
+node_modules/
+target/
+.git/
+dist/
+build/
+.next/
+Library/
+.Trash/
+*.bak
+";
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AppSettings {
+    pub scan_roots: Vec<PathBuf>,
+    pub scan_on_launch: bool,
+}
+
+impl Default for AppSettings {
+    fn default() -> Self {
+        let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/"));
+        Self {
+            scan_roots: vec![home],
+            scan_on_launch: true,
+        }
+    }
+}
+
+pub fn expand_tilde(raw: &str) -> PathBuf {
+    let trimmed = raw.trim();
+    if trimmed == "~" {
+        return dirs::home_dir().unwrap_or_else(|| PathBuf::from("~"));
+    }
+    if let Some(rest) = trimmed.strip_prefix("~/") {
+        if let Some(home) = dirs::home_dir() {
+            return home.join(rest);
+        }
+    }
+    PathBuf::from(trimmed)
+}
+
+pub struct SettingsStore {
+    base_dir: PathBuf,
+}
+
+impl SettingsStore {
+    pub fn new(base_dir: PathBuf) -> Self {
+        Self { base_dir }
+    }
+
+    pub fn default_dir() -> PathBuf {
+        dirs::config_dir()
+            .unwrap_or_else(|| PathBuf::from("."))
+            .join("envy")
+    }
+
+    pub fn settings_path(&self) -> PathBuf {
+        self.base_dir.join("settings.json")
+    }
+
+    pub fn ignore_path(&self) -> PathBuf {
+        self.base_dir.join(".envyignore")
+    }
+
+    pub fn load_settings(&self) -> io::Result<AppSettings> {
+        let path = self.settings_path();
+        if !path.exists() {
+            return Ok(AppSettings::default());
+        }
+        let raw = fs::read_to_string(path)?;
+        serde_json::from_str(&raw).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+    }
+
+    pub fn save_settings(&self, settings: &AppSettings) -> io::Result<()> {
+        fs::create_dir_all(&self.base_dir)?;
+        let json = serde_json::to_string_pretty(settings)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        fs::write(self.settings_path(), json)
+    }
+
+    pub fn load_ignore_text(&self) -> io::Result<String> {
+        let path = self.ignore_path();
+        if !path.exists() {
+            return Ok(DEFAULT_IGNORE_PATTERNS.to_string());
+        }
+        fs::read_to_string(path)
+    }
+
+    pub fn save_ignore_text(&self, text: &str) -> io::Result<()> {
+        fs::create_dir_all(&self.base_dir)?;
+        fs::write(self.ignore_path(), text)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+
+    #[test]
+    fn loads_defaults_when_missing_and_roundtrips() {
+        let dir = tempdir().unwrap();
+        let store = SettingsStore::new(dir.path().to_path_buf());
+
+        let loaded = store.load_settings().unwrap();
+        assert!(loaded.scan_on_launch);
+        assert!(!loaded.scan_roots.is_empty());
+
+        let custom = AppSettings {
+            scan_roots: vec![PathBuf::from("/tmp/projects")],
+            scan_on_launch: false,
+        };
+        store.save_settings(&custom).unwrap();
+        assert_eq!(store.load_settings().unwrap(), custom);
+    }
+
+    #[test]
+    fn loads_default_ignore_and_roundtrips() {
+        let dir = tempdir().unwrap();
+        let store = SettingsStore::new(dir.path().to_path_buf());
+
+        let ig = store.load_ignore_text().unwrap();
+        assert!(ig.contains("node_modules/"));
+        assert!(ig.contains("target/"));
+
+        store.save_ignore_text("*.tmp\n!keep.tmp\n").unwrap();
+        assert_eq!(store.load_ignore_text().unwrap(), "*.tmp\n!keep.tmp\n");
+    }
+
+    #[test]
+    fn expands_tilde_prefix() {
+        let home = dirs::home_dir().unwrap();
+        assert_eq!(expand_tilde("~"), home);
+        assert_eq!(expand_tilde("~/Projects"), home.join("Projects"));
+        assert_eq!(expand_tilde("/var/log"), PathBuf::from("/var/log"));
+    }
+}
