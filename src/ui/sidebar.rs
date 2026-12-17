@@ -229,10 +229,15 @@ pub fn render_sidebar(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> 
         proj_elements.push(sec);
     }
 
-    let status_text = view
-        .status_message
-        .clone()
-        .unwrap_or_else(|| format!("{} .env files", view.total_files));
+    let refresh_label = view
+        .last_refreshed_at
+        .map(|t| format!("Last refresh {}", t.format("%H:%M:%S")))
+        .unwrap_or_else(|| "Not refreshed yet".into());
+    let status_text = if view.is_scanning {
+        "Scanning...".into()
+    } else {
+        format!("{} files · {refresh_label}", view.total_files)
+    };
 
     v_flex()
         .w(px(260.0))

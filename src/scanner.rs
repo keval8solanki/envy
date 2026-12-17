@@ -1,3 +1,4 @@
+use chrono::{DateTime, Local};
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use ignore::WalkBuilder;
 use serde::{Deserialize, Serialize};
@@ -127,21 +128,35 @@ pub fn scan_workspace(roots: &[PathBuf], ignore_patterns: &str) -> ScanResult {
     }
 }
 
-pub fn load_scan_cache(base_dir: &Path) -> Option<Vec<ProjectGroup>> {
-    let path = base_dir.join("scan_cache.json");
-    let raw = fs::read_to_string(path).ok()?;
-    let mut projects: Vec<ProjectGroup> = serde_json::from_str(&raw).ok()?;
-    for proj in &mut projects {
-        proj.files.retain(|f| f.path.exists());
-    }
-    projects.retain(|p| !p.files.is_empty());
-    Some(projects)
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ScanCache {
+    pub projects: Vec<ProjectGroup>,
+    pub last_refreshed_at: Option<DateTime<Local>>,
 }
 
-pub fn save_scan_cache(base_dir: &Path, projects: &[ProjectGroup]) {
+pub fn load_scan_cache(base_dir: &Path) -> Option<ScanCache> {
+    let path = base_dir.join("scan_cache.json");
+    let raw = fs::read_to_string(path).ok()?;
+    let mut cache: ScanCache = serde_json::from_str(&raw).ok()?;
+    for proj in &mut cache.projects {
+        proj.files.retain(|f| f.path.exists());
+    }
+    cache.projects.retain(|p| !p.files.is_empty());
+    Some(cache)
+}
+
+pub fn save_scan_cache(
+    base_dir: &Path,
+    projects: &[ProjectGroup],
+    last_refreshed_at: Option<DateTime<Local>>,
+) {
     let _ = fs::create_dir_all(base_dir);
     let path = base_dir.join("scan_cache.json");
-    if let Ok(json) = serde_json::to_string_pretty(projects) {
+    let cache = ScanCache {
+        projects: projects.to_vec(),
+        last_refreshed_at,
+    };
+    if let Ok(json) = serde_json::to_string_pretty(&cache) {
         let _ = fs::write(path, json);
     }
 }

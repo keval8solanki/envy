@@ -101,6 +101,7 @@ pub struct WorkspaceView {
     pub active_file: Option<PathBuf>,
     pub show_history: bool,
     pub is_scanning: bool,
+    pub last_refreshed_at: Option<chrono::DateTime<chrono::Local>>,
     pub status_message: Option<String>,
     pub total_files: usize,
     pub filter_input: Entity<InputState>,
@@ -147,7 +148,11 @@ impl WorkspaceView {
             }
         });
 
-        let cached_projects = scanner::load_scan_cache(&base_dir).unwrap_or_default();
+        let cached = scanner::load_scan_cache(&base_dir);
+        let (cached_projects, cached_refreshed) = match cached {
+            Some(c) => (c.projects, c.last_refreshed_at),
+            None => (Vec::new(), None),
+        };
         let cached_total: usize = cached_projects.iter().map(|p| p.files.len()).sum();
 
         let mut view = Self {
@@ -164,6 +169,7 @@ impl WorkspaceView {
             active_file: None,
             show_history: true,
             is_scanning: false,
+            last_refreshed_at: cached_refreshed,
             status_message: None,
             total_files: cached_total,
             filter_input,
@@ -235,7 +241,8 @@ impl WorkspaceView {
     ) {
         self.projects = scan.projects;
         self.total_files = scan.total_files;
-        scanner::save_scan_cache(&self.config_dir, &self.projects);
+        self.last_refreshed_at = Some(chrono::Local::now());
+        scanner::save_scan_cache(&self.config_dir, &self.projects, self.last_refreshed_at);
 
         let mut docs_map: HashMap<PathBuf, EnvDocument> = HashMap::new();
         for proj in &self.projects {
@@ -323,7 +330,8 @@ impl WorkspaceView {
         }
         self.total_files = self.projects.iter().map(|p| p.files.len()).sum();
         self.active_file = Some(new_path);
-        scanner::save_scan_cache(&self.config_dir, &self.projects);
+        self.last_refreshed_at = Some(chrono::Local::now());
+        scanner::save_scan_cache(&self.config_dir, &self.projects, self.last_refreshed_at);
         cx.notify();
         Ok(())
     }
@@ -363,7 +371,8 @@ impl WorkspaceView {
         if self.active_file.as_ref() == Some(old_path) {
             self.active_file = Some(new_path);
         }
-        scanner::save_scan_cache(&self.config_dir, &self.projects);
+        self.last_refreshed_at = Some(chrono::Local::now());
+        scanner::save_scan_cache(&self.config_dir, &self.projects, self.last_refreshed_at);
         cx.notify();
         Ok(())
     }
@@ -759,7 +768,8 @@ impl WorkspaceView {
                             .and_then(|p| p.files.first())
                             .map(|f| f.path.clone());
                     }
-                    scanner::save_scan_cache(&self.config_dir, &self.projects);
+                    self.last_refreshed_at = Some(chrono::Local::now());
+        scanner::save_scan_cache(&self.config_dir, &self.projects, self.last_refreshed_at);
                 }
             }
         }
