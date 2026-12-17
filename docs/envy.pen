@@ -960,106 +960,84 @@
                           "type": "frame",
                           "id": "mZRsq",
                           "name": "Bulk Actions",
-                          "gap": 6,
+                          "gap": 4,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "FRjDk",
-                              "name": "Bulk Reveal",
-                              "stroke": "$border-subtle",
-                              "strokeWidth": 1,
-                              "fill": "$bg-surface",
-                              "cornerRadius": 5,
-                              "padding": [
-                                4,
-                                10
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "oDp3R",
-                                  "name": "Lbl",
-                                  "fill": "$text-primary",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "500",
-                                  "content": "Reveal"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "p6M7bS",
+                              "id": "DZ8Yq",
                               "name": "Bulk Copy",
-                              "stroke": "$border-subtle",
-                              "strokeWidth": 1,
-                              "fill": "$bg-surface",
-                              "cornerRadius": 5,
-                              "padding": [
-                                4,
-                                10
-                              ],
+                              "width": 28,
+                              "height": 28,
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "ePPVM",
-                                  "name": "Lbl",
-                                  "fill": "$text-primary",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "500",
-                                  "content": "Copy"
+                                  "type": "path",
+                                  "id": "dGwKn",
+                                  "name": "Bulk Copy SVG",
+                                  "width": 14,
+                                  "height": 14,
+                                  "stroke": "$text-secondary",
+                                  "strokeWidth": 1.5,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "fill": "#00000000",
+                                  "geometry": "M9 9h13v13h-13z m-4 6h-1a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
                                 }
                               ]
                             },
                             {
                               "type": "frame",
-                              "id": "ppLpG",
+                              "id": "XBbDO",
                               "name": "Bulk Move",
-                              "stroke": "$border-subtle",
-                              "strokeWidth": 1,
-                              "fill": "$bg-surface",
-                              "cornerRadius": 5,
-                              "padding": [
-                                4,
-                                10
-                              ],
+                              "width": 28,
+                              "height": 28,
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "E58PB",
-                                  "name": "Lbl",
-                                  "fill": "$text-primary",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "500",
-                                  "content": "Move"
+                                  "type": "path",
+                                  "id": "S9zUW",
+                                  "name": "Bulk Move SVG",
+                                  "width": 14,
+                                  "height": 14,
+                                  "stroke": "$text-secondary",
+                                  "strokeWidth": 1.5,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "fill": "#00000000",
+                                  "geometry": "M17 1l4 4-4 4m-14 2v-2a4 4 0 0 1 4-4h14m-14 18l-4-4 4-4m14-2v2a4 4 0 0 1-4 4h-14"
                                 }
                               ]
                             },
                             {
                               "type": "frame",
-                              "id": "siPzH",
+                              "id": "OacIL",
                               "name": "Bulk Delete",
-                              "stroke": "$danger-border",
-                              "strokeWidth": 1,
-                              "fill": "$danger-bg",
-                              "cornerRadius": 5,
-                              "padding": [
-                                4,
-                                10
-                              ],
+                              "width": 28,
+                              "height": 28,
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "aPBuS",
-                                  "name": "Lbl",
-                                  "fill": "$danger",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "500",
-                                  "content": "Delete"
+                                  "type": "path",
+                                  "id": "k31zg",
+                                  "name": "Bulk Delete SVG",
+                                  "width": 14,
+                                  "height": 14,
+                                  "stroke": "$danger",
+                                  "strokeWidth": 1.5,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "fill": "#00000000",
+                                  "geometry": "M3 6h18m-2 0v14a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-14m3 0v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
                                 }
                               ]
                             }
@@ -1158,19 +1136,6 @@
                                   "fontSize": 12,
                                   "fontWeight": "normal",
                                   "content": "postgres://localhost:5432/envy"
-                                },
-                                {
-                                  "type": "path",
-                                  "id": "VgnlX",
-                                  "name": "Inline Eye",
-                                  "width": 14,
-                                  "height": 14,
-                                  "stroke": "$text-muted",
-                                  "strokeWidth": 1.5,
-                                  "strokeLinecap": "round",
-                                  "strokeLinejoin": "round",
-                                  "fill": "#00000000",
-                                  "geometry": "M17.94 17.94a10.07 10.07 0 0 1-5.94 2.06c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94m3.84-1.82a9.12 9.12 0 0 1 2.1-0.24c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-19.84-14.19l22 22"
                                 }
                               ]
                             },
@@ -1359,19 +1324,6 @@
                                   "fontSize": 12,
                                   "fontWeight": "normal",
                                   "content": "••••••••••••••••••••••••••••"
-                                },
-                                {
-                                  "type": "path",
-                                  "id": "m39boR",
-                                  "name": "Inline Eye",
-                                  "width": 14,
-                                  "height": 14,
-                                  "stroke": "$text-muted",
-                                  "strokeWidth": 1.5,
-                                  "strokeLinecap": "round",
-                                  "strokeLinejoin": "round",
-                                  "fill": "#00000000",
-                                  "geometry": "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z m11-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
                                 }
                               ]
                             },
@@ -1560,19 +1512,6 @@
                                   "fontSize": 12,
                                   "fontWeight": "normal",
                                   "content": "••••••••••••••••••••••"
-                                },
-                                {
-                                  "type": "path",
-                                  "id": "DoLvz",
-                                  "name": "Inline Eye",
-                                  "width": 14,
-                                  "height": 14,
-                                  "stroke": "$text-muted",
-                                  "strokeWidth": 1.5,
-                                  "strokeLinecap": "round",
-                                  "strokeLinejoin": "round",
-                                  "fill": "#00000000",
-                                  "geometry": "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z m11-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
                                 }
                               ]
                             },
@@ -1746,19 +1685,6 @@
                                   "fontSize": 12,
                                   "fontWeight": "normal",
                                   "content": "8080"
-                                },
-                                {
-                                  "type": "path",
-                                  "id": "VmIuM",
-                                  "name": "Inline Eye",
-                                  "width": 14,
-                                  "height": 14,
-                                  "stroke": "$text-muted",
-                                  "strokeWidth": 1.5,
-                                  "strokeLinecap": "round",
-                                  "strokeLinejoin": "round",
-                                  "fill": "#00000000",
-                                  "geometry": "M17.94 17.94a10.07 10.07 0 0 1-5.94 2.06c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94m3.84-1.82a9.12 9.12 0 0 1 2.1-0.24c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-19.84-14.19l22 22"
                                 }
                               ]
                             },
@@ -1932,19 +1858,6 @@
                                   "fontSize": 12,
                                   "fontWeight": "normal",
                                   "content": "sk_live_51N9x..."
-                                },
-                                {
-                                  "type": "path",
-                                  "id": "uvaMD",
-                                  "name": "Inline Eye",
-                                  "width": 14,
-                                  "height": 14,
-                                  "stroke": "$text-muted",
-                                  "strokeWidth": 1.5,
-                                  "strokeLinecap": "round",
-                                  "strokeLinejoin": "round",
-                                  "fill": "#00000000",
-                                  "geometry": "M17.94 17.94a10.07 10.07 0 0 1-5.94 2.06c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94m3.84-1.82a9.12 9.12 0 0 1 2.1-0.24c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-19.84-14.19l22 22"
                                 }
                               ]
                             },
