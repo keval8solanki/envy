@@ -696,9 +696,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 10,
+                                      "fontSize": 11,
                                       "fontWeight": "normal",
-                                      "content": "Rename"
+                                      "content": "✎"
                                     }
                                   ]
                                 },
@@ -721,9 +721,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 10,
+                                      "fontSize": 11,
                                       "fontWeight": "normal",
-                                      "content": "Delete"
+                                      "content": "⌫"
                                     }
                                   ]
                                 }
@@ -892,7 +892,7 @@
                           "type": "text",
                           "id": "d4SoP",
                           "name": "Col Act",
-                          "width": 152,
+                          "width": 128,
                           "fill": "$text-muted",
                           "fontFamily": "Geist Mono",
                           "fontSize": 10,
@@ -997,7 +997,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1007,9 +1007,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Hide"
+                                      "content": "◎"
                                     }
                                   ]
                                 },
@@ -1022,7 +1022,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1032,9 +1032,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Copy"
+                                      "content": "❐"
                                     }
                                   ]
                                 },
@@ -1047,7 +1047,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1057,9 +1057,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Move"
+                                      "content": "⇄"
                                     }
                                   ]
                                 },
@@ -1072,7 +1072,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1084,7 +1084,7 @@
                                       "fontFamily": "Inter",
                                       "fontSize": 11,
                                       "fontWeight": "normal",
-                                      "content": "×"
+                                      "content": "⌫"
                                     }
                                   ]
                                 }
@@ -1174,7 +1174,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1184,9 +1184,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Show"
+                                      "content": "◉"
                                     }
                                   ]
                                 },
@@ -1199,7 +1199,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1209,9 +1209,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Copy"
+                                      "content": "❐"
                                     }
                                   ]
                                 },
@@ -1224,7 +1224,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1234,9 +1234,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Move"
+                                      "content": "⇄"
                                     }
                                   ]
                                 },
@@ -1249,7 +1249,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1261,7 +1261,7 @@
                                       "fontFamily": "Inter",
                                       "fontSize": 11,
                                       "fontWeight": "normal",
-                                      "content": "×"
+                                      "content": "⌫"
                                     }
                                   ]
                                 }
@@ -1351,7 +1351,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1361,9 +1361,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Show"
+                                      "content": "◉"
                                     }
                                   ]
                                 },
@@ -1376,7 +1376,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1386,9 +1386,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Copy"
+                                      "content": "❐"
                                     }
                                   ]
                                 },
@@ -1401,7 +1401,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1411,9 +1411,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Move"
+                                      "content": "⇄"
                                     }
                                   ]
                                 },
@@ -1426,7 +1426,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1438,7 +1438,7 @@
                                       "fontFamily": "Inter",
                                       "fontSize": 11,
                                       "fontWeight": "normal",
-                                      "content": "×"
+                                      "content": "⌫"
                                     }
                                   ]
                                 }
@@ -1528,7 +1528,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1538,9 +1538,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Hide"
+                                      "content": "◎"
                                     }
                                   ]
                                 },
@@ -1553,7 +1553,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1563,9 +1563,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Copy"
+                                      "content": "❐"
                                     }
                                   ]
                                 },
@@ -1578,7 +1578,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1588,9 +1588,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Move"
+                                      "content": "⇄"
                                     }
                                   ]
                                 },
@@ -1603,7 +1603,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1615,7 +1615,7 @@
                                       "fontFamily": "Inter",
                                       "fontSize": 11,
                                       "fontWeight": "normal",
-                                      "content": "×"
+                                      "content": "⌫"
                                     }
                                   ]
                                 }
@@ -1705,7 +1705,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1715,9 +1715,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Hide"
+                                      "content": "◎"
                                     }
                                   ]
                                 },
@@ -1730,7 +1730,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1740,9 +1740,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Copy"
+                                      "content": "❐"
                                     }
                                   ]
                                 },
@@ -1755,7 +1755,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1765,9 +1765,9 @@
                                       "name": "Lbl",
                                       "fill": "$text-secondary",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11,
+                                      "fontSize": 12,
                                       "fontWeight": "normal",
-                                      "content": "Move"
+                                      "content": "⇄"
                                     }
                                   ]
                                 },
@@ -1780,7 +1780,7 @@
                                   "fill": "$bg-surface",
                                   "cornerRadius": 5,
                                   "padding": [
-                                    4,
+                                    5,
                                     7
                                   ],
                                   "children": [
@@ -1792,7 +1792,7 @@
                                       "fontFamily": "Inter",
                                       "fontSize": 11,
                                       "fontWeight": "normal",
-                                      "content": "×"
+                                      "content": "⌫"
                                     }
                                   ]
                                 }
