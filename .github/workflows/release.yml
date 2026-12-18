@@ -23,7 +23,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Run Tests
-        run: cargo test --bin envy
+        run: cargo test --release --bin envy
 
       - name: Build & Package DMG
         run: ./scripts/package_macos.sh
