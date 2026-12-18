@@ -8,7 +8,8 @@ ICON_SRC="assets/icon_export/Zntoc.png"
 ICONSET_DIR="assets/AppIcon.iconset"
 ICNS_OUT="assets/AppIcon.icns"
 APP_DIR="dist/Envy.app"
-DMG_STAGING="dist/dmg_staging"
+DMG_STAGING_ROOT="dist/dmg_staging"
+DMG_STAGING="$DMG_STAGING_ROOT/Envy"
 DMG_OUT="dist/Envy.dmg"
 
 echo "1. Building release binary..."
@@ -39,16 +40,20 @@ cp "$ICNS_OUT" "$APP_DIR/Contents/Resources/AppIcon.icns"
 codesign --force --deep --sign - "$APP_DIR"
 
 echo "4. Creating $DMG_OUT..."
-rm -rf "$DMG_STAGING" "$DMG_OUT"
+rm -rf "$DMG_STAGING_ROOT" "$DMG_OUT"
 mkdir -p "$DMG_STAGING"
 cp -R "$APP_DIR" "$DMG_STAGING/"
 ln -s /Applications "$DMG_STAGING/Applications"
 if diskutil image create from --help >/dev/null 2>&1; then
-    diskutil image create from --volumeName "Envy" --format UDZO "$DMG_STAGING" "$DMG_OUT" >/dev/null
+    if diskutil image create from --help 2>&1 | grep -q -- '--volumeName'; then
+        diskutil image create from --volumeName "Envy" --format UDZO "$DMG_STAGING" "$DMG_OUT" >/dev/null
+    else
+        diskutil image create from --format UDZO "$DMG_STAGING" "$DMG_OUT" >/dev/null
+    fi
 else
     hdiutil create -volname "Envy" -srcfolder "$DMG_STAGING" -ov -format UDZO "$DMG_OUT" >/dev/null
 fi
-rm -rf "$DMG_STAGING"
+rm -rf "$DMG_STAGING_ROOT"
 
 echo "Done:"
 echo "  App bundle: $ROOT_DIR/$APP_DIR"
