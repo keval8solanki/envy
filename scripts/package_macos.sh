@@ -44,14 +44,12 @@ rm -rf "$DMG_STAGING_ROOT" "$DMG_OUT"
 mkdir -p "$DMG_STAGING"
 cp -R "$APP_DIR" "$DMG_STAGING/"
 ln -s /Applications "$DMG_STAGING/Applications"
-if diskutil image create from --help >/dev/null 2>&1; then
+if ! hdiutil create -volname "Envy" -srcfolder "$DMG_STAGING" -ov -format UDZO "$DMG_OUT" >/dev/null 2>&1; then
     if diskutil image create from --help 2>&1 | grep -q -- '--volumeName'; then
         diskutil image create from --volumeName "Envy" --format UDZO "$DMG_STAGING" "$DMG_OUT" >/dev/null
     else
         diskutil image create from --format UDZO "$DMG_STAGING" "$DMG_OUT" >/dev/null
     fi
-else
-    hdiutil create -volname "Envy" -srcfolder "$DMG_STAGING" -ov -format UDZO "$DMG_OUT" >/dev/null
 fi
 rm -rf "$DMG_STAGING_ROOT"
 
