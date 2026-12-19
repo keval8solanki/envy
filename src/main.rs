@@ -7,13 +7,20 @@ mod ui;
 mod updater;
 
 use gpui_kit::component::Root;
-use gpui_kit::{App, AppContext, Bounds, TaskExt, WindowBounds, WindowOptions, px, size};
+use gpui_kit::{
+    App, AppContext, Bounds, TaskExt, TitlebarOptions, WindowBounds, WindowOptions, point, px, size,
+};
 
 fn open_main_window(cx: &mut App) {
     let bounds = Bounds::centered(None, size(px(1280.0), px(800.0)), cx);
     gpui_kit::open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            titlebar: Some(TitlebarOptions {
+                title: None,
+                appears_transparent: true,
+                traffic_light_position: Some(point(px(14.0), px(18.0))),
+            }),
             ..Default::default()
         },
         cx,

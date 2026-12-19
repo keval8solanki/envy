@@ -1,4 +1,5 @@
 pub mod editor;
+pub mod global_search;
 pub mod history_drawer;
 pub mod modals;
 pub mod sidebar;
@@ -10,6 +11,7 @@ use crate::references::{self, ReferenceCandidate, ReferenceStore};
 use crate::scanner::{self, ProjectGroup};
 use crate::settings::{self, AppSettings, SettingsStore};
 use crate::updater::{self, ReleaseInfo};
+use global_search::{SearchHit, SearchScope, collect_search_hits};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::component::spinner::Spinner;
@@ -17,16 +19,18 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{ActiveTheme, Sizable, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
-    App, AppContext, ClipboardItem, Context, Entity, FocusHandle, Focusable, InteractiveElement,
-    IntoElement, KeyBinding, ParentElement, Render, StatefulInteractiveElement, Styled,
-    Subscription, Window, actions, div, px,
+    Animation, AnimationExt, App, AppContext, ClipboardItem, Context, Entity, FocusHandle,
+    Focusable, InteractiveElement, IntoElement, KeyBinding, KeyDownEvent, MouseButton,
+    MouseMoveEvent, ParentElement, Render, SpringAnimation, StatefulInteractiveElement, Styled,
+    Subscription, Window, actions, div, ease_out_quint, px,
 };
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
-use theme::EnvyColors;
+use std::time::Duration;
+use theme::{EnvyColors, EnvyLayout, fluid_spring, icon_md, icon_sm};
 
-actions!(envy, [SaveFile, UndoEdit, RedoEdit, FocusFilter]);
+actions!(envy, [SaveFile, UndoEdit, RedoEdit, FocusFilter, CloseOverlay]);
 
 pub fn register_keybindings(cx: &mut App) {
     cx.bind_keys([
@@ -35,7 +39,16 @@ pub fn register_keybindings(cx: &mut App) {
         KeyBinding::new("cmd-z", UndoEdit, None),
         KeyBinding::new("cmd-r", RedoEdit, None),
         KeyBinding::new("cmd-k", FocusFilter, None),
+        KeyBinding::new("cmd-k", FocusFilter, Some("Input")),
+        KeyBinding::new("escape", CloseOverlay, None),
+        KeyBinding::new("escape", CloseOverlay, Some("Input")),
     ]);
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResizePanel {
+    Sidebar,
+    History,
 }
 
 pub struct RowInputs {
@@ -120,8 +133,19 @@ pub struct WorkspaceView {
     pub update_state: UpdateState,
     pub status_message: Option<String>,
     pub total_files: usize,
-    pub filter_input: Entity<InputState>,
-    pub filter_query: String,
+    pub show_global_search: bool,
+    pub global_search_input: Entity<InputState>,
+    pub global_search_query: String,
+    pub global_search_scope: SearchScope,
+    pub global_search_index: usize,
+    pub sidebar_width: f32,
+    pub history_width: f32,
+    pub resizing_panel: Option<ResizePanel>,
+    pub resize_start_x: f32,
+    pub resize_start_width: f32,
+    pub toast_message: Option<String>,
+    pub toast_seq: u64,
+    pub removing_ids: HashSet<u64>,
     pub modal: ActiveModal,
     pub modal_input: Entity<InputState>,
     pub settings_include_input: Entity<TextareaState>,
@@ -152,7 +176,9 @@ impl WorkspaceView {
             .load_include_text()
             .unwrap_or_else(|_| settings::DEFAULT_INCLUDE_PATTERNS.to_string());
 
-        let filter_input = cx.new(|cx| InputState::new(window, cx).placeholder("Filter projects or keys..."));
+        let global_search_input = cx.new(|cx| {
+            InputState::new(window, cx).placeholder("Search projects, files, or variables...")
+        });
         let modal_input = cx.new(|cx| InputState::new(window, cx).placeholder(".env.local"));
         let settings_include_input = cx.new(|cx| {
             TextareaState::new(window, cx)
@@ -166,9 +192,10 @@ impl WorkspaceView {
         });
         let settings_root_input = cx.new(|cx| InputState::new(window, cx).placeholder("~/Projects"));
 
-        let filter_sub = cx.subscribe(&filter_input, |this, input, event: &InputEvent, cx| {
+        let gs_sub = cx.subscribe(&global_search_input, |this, input, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
-                this.filter_query = input.read(cx).value().to_string();
+                this.global_search_query = input.read(cx).value().to_string();
+                this.global_search_index = 0;
                 cx.notify();
             }
         });
@@ -200,8 +227,19 @@ impl WorkspaceView {
             update_state: UpdateState::Idle,
             status_message: None,
             total_files: cached_total,
-            filter_input,
-            filter_query: String::new(),
+            show_global_search: false,
+            global_search_input,
+            global_search_query: String::new(),
+            global_search_scope: SearchScope::All,
+            global_search_index: 0,
+            sidebar_width: 260.0,
+            history_width: 320.0,
+            resizing_panel: None,
+            resize_start_x: 0.0,
+            resize_start_width: 260.0,
+            toast_message: None,
+            toast_seq: 0,
+            removing_ids: HashSet::new(),
             modal: ActiveModal::None,
             modal_input,
             settings_include_input,
@@ -209,7 +247,7 @@ impl WorkspaceView {
             settings_root_input,
             autocomplete: None,
             copied_pairs: Vec::new(),
-            _subs: vec![filter_sub],
+            _subs: vec![gs_sub],
         };
 
         // Immediately hydrate buffers from cached project list so previous data appears instantly
@@ -760,6 +798,180 @@ impl WorkspaceView {
         cx.notify();
     }
 
+    pub fn show_toast(&mut self, msg: String, cx: &mut Context<Self>) {
+        self.toast_seq = self.toast_seq.wrapping_add(1);
+        let seq = self.toast_seq;
+        self.toast_message = Some(msg);
+        cx.notify();
+
+        cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(Duration::from_millis(2500))
+                .await;
+            let _ = this.update(cx, |this, cx| {
+                if this.toast_seq == seq {
+                    this.toast_message = None;
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    pub fn copy_text_with_toast(&mut self, text: String, toast: String, cx: &mut Context<Self>) {
+        cx.write_to_clipboard(ClipboardItem::new_string(text));
+        self.show_toast(toast, cx);
+    }
+
+    pub fn copy_variable_value(&mut self, line_id: u64, cx: &mut Context<Self>) {
+        let Some(file_path) = self.active_file.as_ref() else {
+            return;
+        };
+        let Some(buf) = self.buffers.get(file_path) else {
+            return;
+        };
+        for line in &buf.doc.lines {
+            if let EnvLine::Pair { id, key, value, .. } = line {
+                if *id == line_id {
+                    self.copy_text_with_toast(
+                        value.clone(),
+                        format!("{key} value copied"),
+                        cx,
+                    );
+                    return;
+                }
+            }
+        }
+    }
+
+    pub fn copy_variable_name(&mut self, line_id: u64, cx: &mut Context<Self>) {
+        let Some(file_path) = self.active_file.as_ref() else {
+            return;
+        };
+        let Some(buf) = self.buffers.get(file_path) else {
+            return;
+        };
+        for line in &buf.doc.lines {
+            if let EnvLine::Pair { id, key, .. } = line {
+                if *id == line_id {
+                    self.copy_text_with_toast(
+                        key.clone(),
+                        format!("{key} name copied"),
+                        cx,
+                    );
+                    return;
+                }
+            }
+        }
+    }
+
+    pub fn open_global_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_global_search = !self.show_global_search;
+        if self.show_global_search {
+            self.global_search_index = 0;
+            self.global_search_input.update(cx, |inp, cx| {
+                inp.focus(window, cx);
+            });
+        }
+        cx.notify();
+    }
+
+    pub fn handle_autocomplete_key(
+        &mut self,
+        ev: &KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.show_global_search {
+            return;
+        }
+        let Some(ac) = self.autocomplete.as_mut() else {
+            return;
+        };
+        let count = ac.candidates.len().min(6);
+        if count == 0 {
+            return;
+        }
+        match ev.keystroke.key.as_str() {
+            "down" => {
+                ac.selected_idx = (ac.selected_idx + 1) % count;
+                cx.stop_propagation();
+                cx.notify();
+            }
+            "up" => {
+                ac.selected_idx = if ac.selected_idx == 0 {
+                    count - 1
+                } else {
+                    ac.selected_idx - 1
+                };
+                cx.stop_propagation();
+                cx.notify();
+            }
+            "enter" => {
+                if let Some(cand) = ac.candidates.get(ac.selected_idx) {
+                    let vn = cand.var_name.clone();
+                    cx.stop_propagation();
+                    self.apply_autocomplete(&vn, window, cx);
+                }
+            }
+            "escape" => {
+                self.autocomplete = None;
+                cx.stop_propagation();
+                cx.notify();
+            }
+            _ => {}
+        }
+    }
+
+    pub fn handle_global_search_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
+        if !self.show_global_search {
+            return;
+        }
+        let (hits, _, _, _) = collect_search_hits(self);
+        let key = ev.keystroke.key.as_str();
+        match key {
+            "down" => {
+                if !hits.is_empty() {
+                    self.global_search_index = (self.global_search_index + 1) % hits.len();
+                    cx.notify();
+                }
+            }
+            "up" => {
+                if !hits.is_empty() {
+                    self.global_search_index = if self.global_search_index == 0 {
+                        hits.len() - 1
+                    } else {
+                        self.global_search_index - 1
+                    };
+                    cx.notify();
+                }
+            }
+            "enter" => {
+                if let Some(hit) = hits.get(self.global_search_index) {
+                    match hit {
+                        SearchHit::Variable { file_path, .. }
+                        | SearchHit::File { file_path, .. } => {
+                            self.active_file = Some(file_path.clone());
+                        }
+                        SearchHit::Project {
+                            project_root,
+                            first_file,
+                            ..
+                        } => {
+                            self.collapsed_projects.remove(project_root);
+                            if let Some(ff) = first_file {
+                                self.active_file = Some(ff.clone());
+                            }
+                        }
+                    }
+                    self.show_global_search = false;
+                    cx.notify();
+                }
+            }
+            _ => {}
+        }
+    }
+
     pub fn copy_pairs_to_clipboard(&mut self, line_ids: &[u64], cx: &mut Context<Self>) {
         let Some(file_path) = self.active_file.as_ref() else { return; };
         let Some(buf) = self.buffers.get(file_path) else { return; };
@@ -786,27 +998,51 @@ impl WorkspaceView {
         match target {
             DeleteTarget::SingleVar { line_id, .. } => {
                 if let Some(file_path) = self.active_file.clone() {
-                    if let Some(buf) = self.buffers.get_mut(&file_path) {
-                        buf.doc.lines.retain(|l| !matches!(l, EnvLine::Pair { id, .. } if *id == line_id));
-                        buf.selected_ids.remove(&line_id);
-                        buf.dirty = true;
-                        let snap = buf.doc.lines.clone();
-                        buf.undo.push(snap);
-                    }
-                    self.sync_row_inputs(&file_path, window, cx);
+                    self.removing_ids.insert(line_id);
+                    cx.notify();
+                    cx.spawn_in(window, async move |this, cx| {
+                        cx.background_executor().timer(Duration::from_millis(180)).await;
+                        let _ = this.update_in(cx, |this, window, cx| {
+                            this.removing_ids.remove(&line_id);
+                            if let Some(buf) = this.buffers.get_mut(&file_path) {
+                                buf.doc.lines.retain(|l| !matches!(l, EnvLine::Pair { id, .. } if *id == line_id));
+                                buf.selected_ids.remove(&line_id);
+                                buf.dirty = true;
+                                let snap = buf.doc.lines.clone();
+                                buf.undo.push(snap);
+                            }
+                            this.sync_row_inputs(&file_path, window, cx);
+                            cx.notify();
+                        });
+                    })
+                    .detach();
                 }
             }
             DeleteTarget::BulkVars { line_ids } => {
                 if let Some(file_path) = self.active_file.clone() {
                     let set: HashSet<u64> = line_ids.into_iter().collect();
-                    if let Some(buf) = self.buffers.get_mut(&file_path) {
-                        buf.doc.lines.retain(|l| !matches!(l, EnvLine::Pair { id, .. } if set.contains(id)));
-                        buf.selected_ids.clear();
-                        buf.dirty = true;
-                        let snap = buf.doc.lines.clone();
-                        buf.undo.push(snap);
+                    for id in &set {
+                        self.removing_ids.insert(*id);
                     }
-                    self.sync_row_inputs(&file_path, window, cx);
+                    cx.notify();
+                    cx.spawn_in(window, async move |this, cx| {
+                        cx.background_executor().timer(Duration::from_millis(180)).await;
+                        let _ = this.update_in(cx, |this, window, cx| {
+                            for id in &set {
+                                this.removing_ids.remove(id);
+                            }
+                            if let Some(buf) = this.buffers.get_mut(&file_path) {
+                                buf.doc.lines.retain(|l| !matches!(l, EnvLine::Pair { id, .. } if set.contains(id)));
+                                buf.selected_ids.clear();
+                                buf.dirty = true;
+                                let snap = buf.doc.lines.clone();
+                                buf.undo.push(snap);
+                            }
+                            this.sync_row_inputs(&file_path, window, cx);
+                            cx.notify();
+                        });
+                    })
+                    .detach();
                 }
             }
             DeleteTarget::EnvFile { path, .. } => {
@@ -910,30 +1146,31 @@ impl Render for WorkspaceView {
         let update_btn = match &self.update_state {
             UpdateState::Idle => div()
                 .id("btn-update")
-                .w(px(28.0))
-                .h(px(28.0))
+                .w(px(EnvyLayout::BTN_MD_H))
+                .h(px(EnvyLayout::BTN_MD_H))
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(6.0))
+                .rounded(px(EnvyLayout::BTN_MD_RADIUS))
+                .bg(EnvyColors::bg_control())
                 .border_1()
                 .border_color(EnvyColors::border_subtle())
-                .text_xs()
                 .text_color(EnvyColors::text_secondary())
                 .cursor_pointer()
                 .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
                 .tooltip(|window, cx| Tooltip::new("Check for Updates").build(window, cx))
                 .on_click(cx.listener(|this, _, window, cx| this.check_for_updates(window, cx)))
-                .child(IconName::Download)
+                .child(icon_md(IconName::Download))
                 .into_any_element(),
             UpdateState::Checking => div()
                 .id("btn-update")
-                .w(px(28.0))
-                .h(px(28.0))
+                .w(px(EnvyLayout::BTN_MD_H))
+                .h(px(EnvyLayout::BTN_MD_H))
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(6.0))
+                .rounded(px(EnvyLayout::BTN_MD_RADIUS))
+                .bg(EnvyColors::bg_control())
                 .border_1()
                 .border_color(EnvyColors::border_subtle())
                 .tooltip(|window, cx| Tooltip::new("Checking for Updates...").build(window, cx))
@@ -941,31 +1178,31 @@ impl Render for WorkspaceView {
                 .into_any_element(),
             UpdateState::UpToDate => div()
                 .id("btn-update")
-                .w(px(28.0))
-                .h(px(28.0))
+                .w(px(EnvyLayout::BTN_MD_H))
+                .h(px(EnvyLayout::BTN_MD_H))
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(6.0))
+                .rounded(px(EnvyLayout::BTN_MD_RADIUS))
+                .bg(EnvyColors::bg_control())
                 .border_1()
                 .border_color(EnvyColors::border_subtle())
-                .text_xs()
                 .text_color(EnvyColors::diff_add())
                 .cursor_pointer()
                 .hover(|s| s.bg(EnvyColors::bg_hover()))
                 .tooltip(|window, cx| Tooltip::new("Up to date · Check again").build(window, cx))
                 .on_click(cx.listener(|this, _, window, cx| this.check_for_updates(window, cx)))
-                .child(IconName::Check)
+                .child(icon_md(IconName::Check))
                 .into_any_element(),
             UpdateState::Available(info) => {
                 let info_cl = info.clone();
                 h_flex()
                     .id("btn-update")
-                    .px(px(10.0))
-                    .h(px(28.0))
+                    .px(px(12.0))
+                    .h(px(EnvyLayout::BTN_MD_H))
                     .gap(px(6.0))
                     .items_center()
-                    .rounded(px(6.0))
+                    .rounded(px(EnvyLayout::BTN_MD_RADIUS))
                     .bg(EnvyColors::accent_white())
                     .text_xs()
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
@@ -975,7 +1212,7 @@ impl Render for WorkspaceView {
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.download_update(info_cl.clone(), window, cx);
                     }))
-                    .child(IconName::Download)
+                    .child(icon_md(IconName::Download))
                     .child(format!("Update {}", info.version))
                     .into_any_element()
             }
@@ -983,12 +1220,12 @@ impl Render for WorkspaceView {
                 let dl_tip = format!("Downloading {ver}...");
                 div()
                     .id("btn-update")
-                    .w(px(28.0))
-                    .h(px(28.0))
+                    .w(px(EnvyLayout::BTN_MD_H))
+                    .h(px(EnvyLayout::BTN_MD_H))
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(6.0))
+                    .rounded(px(EnvyLayout::BTN_MD_RADIUS))
                     .border_1()
                     .border_color(EnvyColors::border_strong())
                     .bg(EnvyColors::bg_elevated())
@@ -1000,11 +1237,11 @@ impl Render for WorkspaceView {
                 let dmg_cl = dmg.clone();
                 h_flex()
                     .id("btn-update")
-                    .px(px(10.0))
-                    .h(px(28.0))
+                    .px(px(12.0))
+                    .h(px(EnvyLayout::BTN_MD_H))
                     .gap(px(6.0))
                     .items_center()
-                    .rounded(px(6.0))
+                    .rounded(px(EnvyLayout::BTN_MD_RADIUS))
                     .bg(EnvyColors::accent_white())
                     .text_xs()
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
@@ -1014,7 +1251,7 @@ impl Render for WorkspaceView {
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.restart_to_update(dmg_cl.clone(), cx);
                     }))
-                    .child(IconName::RotateCcw)
+                    .child(icon_md(IconName::RotateCcw))
                     .child("Restart to Update")
                     .into_any_element()
             }
@@ -1022,16 +1259,15 @@ impl Render for WorkspaceView {
                 let err_hint = msg.clone();
                 div()
                     .id("btn-update")
-                    .w(px(28.0))
-                    .h(px(28.0))
+                    .w(px(EnvyLayout::BTN_MD_H))
+                    .h(px(EnvyLayout::BTN_MD_H))
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(6.0))
+                    .rounded(px(EnvyLayout::BTN_MD_RADIUS))
                     .bg(EnvyColors::danger_bg())
                     .border_1()
                     .border_color(EnvyColors::danger_border())
-                    .text_xs()
                     .text_color(EnvyColors::danger())
                     .cursor_pointer()
                     .tooltip(|window, cx| Tooltip::new("Update Failed · Retry").build(window, cx))
@@ -1039,30 +1275,154 @@ impl Render for WorkspaceView {
                         this.status_message = Some(err_hint.clone());
                         this.check_for_updates(window, cx);
                     }))
-                    .child(IconName::CircleAlert)
+                    .child(icon_md(IconName::CircleAlert))
                     .into_any_element()
             }
         };
 
+        let search_trigger_label = if self.global_search_query.trim().is_empty() {
+            "Search variables, files, projects…".to_string()
+        } else {
+            self.global_search_query.clone()
+        };
+
+        let topbar_context = if let Some(active_path) = self.active_file.as_ref() {
+            if let Some(buf) = self.buffers.get(active_path) {
+                let var_count = buf.row_inputs.len();
+                let sync_label = if buf.dirty { "Unsaved" } else { "Synced" };
+                let file_name = active_path
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| ".env".into());
+                let proj_name = self
+                    .projects
+                    .iter()
+                    .find(|p| p.files.iter().any(|f| &f.path == active_path))
+                    .map(|p| p.name.as_str())
+                    .unwrap_or("project");
+                format!("{proj_name} / {file_name} · {var_count} vars · {sync_label}")
+            } else {
+                active_path.display().to_string()
+            }
+        } else {
+            format!("{root_label} · {proj_count} projects · {} files", self.total_files)
+        };
+
         let topbar = h_flex()
-            .h(px(44.0))
+            .h(px(EnvyLayout::TOPBAR_H))
             .w_full()
-            .px(px(16.0))
+            .pl(px(78.0))
+            .pr(px(16.0))
             .justify_between()
             .items_center()
             .bg(EnvyColors::bg_surface())
             .border_b_1()
-            .border_color(EnvyColors::border_subtle())
+            .border_color(EnvyColors::border_pane())
             .child(
                 h_flex()
-                    .gap(px(12.0))
+                    .gap(px(10.0))
                     .items_center()
+                    .overflow_hidden()
                     .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(EnvyColors::text_primary()).child("envy"))
                     .child(
                         div()
                             .text_xs()
                             .text_color(EnvyColors::text_muted())
-                            .child(format!("{root_label} · {proj_count} projects")),
+                            .child(topbar_context),
+                    ),
+            )
+            .child(
+                h_flex()
+                    .id("global-search-trigger")
+                    .w(px(420.0))
+                    .h(px(EnvyLayout::BTN_MD_H))
+                    .px(px(10.0))
+                    .justify_between()
+                    .items_center()
+                    .rounded(px(EnvyLayout::BTN_MD_RADIUS))
+                    .bg(EnvyColors::bg_control())
+                    .border_1()
+                    .border_color(if self.show_global_search {
+                        EnvyColors::border_strong()
+                    } else {
+                        EnvyColors::border_subtle()
+                    })
+                    .cursor_pointer()
+                    .hover(|s| s.border_color(EnvyColors::border_strong()).bg(EnvyColors::bg_elevated()))
+                    .active(|s| s.opacity(0.8))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.open_global_search(window, cx);
+                    }))
+                    .child(
+                        h_flex()
+                            .flex_1()
+                            .gap(px(8.0))
+                            .items_center()
+                            .overflow_hidden()
+                            .child(
+                                div()
+                                    .text_color(EnvyColors::text_muted())
+                                    .child(icon_sm(IconName::Search)),
+                            )
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(if self.global_search_query.trim().is_empty() {
+                                        EnvyColors::text_muted()
+                                    } else {
+                                        EnvyColors::text_primary()
+                                    })
+                                    .child(search_trigger_label),
+                            ),
+                    )
+                    .child(
+                        h_flex()
+                            .gap(px(6.0))
+                            .items_center()
+                            .when(!self.global_search_query.trim().is_empty(), |el| {
+                                el.child(
+                                    div()
+                                        .id("global-search-clear")
+                                        .w(px(20.0))
+                                        .h(px(20.0))
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(px(4.0))
+                                        .text_color(EnvyColors::text_muted())
+                                        .hover(|s| {
+                                            s.bg(EnvyColors::bg_hover())
+                                                .text_color(EnvyColors::text_primary())
+                                        })
+                                        .active(|s| s.opacity(0.75))
+                                        .tooltip(|window, cx| Tooltip::new("Clear search").build(window, cx))
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            cx.stop_propagation();
+                                            this.global_search_query.clear();
+                                            this.global_search_index = 0;
+                                            this.global_search_input.update(cx, |inp, cx| {
+                                                inp.set_value(String::new(), window, cx);
+                                            });
+                                            cx.notify();
+                                        }))
+                                        .child(theme::sized_icon(IconName::X, 12.0)),
+                                )
+                            })
+                            .child(
+                                div()
+                                    .h(px(20.0))
+                                    .px(px(6.0))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .rounded(px(5.0))
+                                    .bg(EnvyColors::bg_elevated())
+                                    .border_1()
+                                    .border_color(EnvyColors::border_subtle())
+                                    .text_xs()
+                                    .text_color(EnvyColors::text_secondary())
+                                    .child("⌘K"),
+                            ),
                     ),
             )
             .child(
@@ -1073,18 +1433,19 @@ impl Render for WorkspaceView {
                     .child(
                         div()
                             .id("btn-refresh")
-                            .w(px(28.0))
-                            .h(px(28.0))
+                            .w(px(EnvyLayout::BTN_MD_H))
+                            .h(px(EnvyLayout::BTN_MD_H))
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(6.0))
+                            .rounded(px(EnvyLayout::BTN_MD_RADIUS))
+                            .bg(EnvyColors::bg_control())
                             .border_1()
                             .border_color(EnvyColors::border_subtle())
-                            .text_xs()
                             .text_color(EnvyColors::text_secondary())
                             .cursor_pointer()
                             .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .active(|s| s.opacity(0.75))
                             .tooltip(|window, cx| Tooltip::new("Refresh & Sync References").build(window, cx))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.refresh_workspace(window, cx);
@@ -1092,18 +1453,18 @@ impl Render for WorkspaceView {
                             .child(if self.is_scanning {
                                 Spinner::new().xsmall().color(EnvyColors::text_primary()).into_any_element()
                             } else {
-                                IconName::RefreshCw.into_any_element()
+                                icon_md(IconName::RefreshCw).into_any_element()
                             }),
                     )
                     .child(
                         div()
                             .id("btn-history")
-                            .w(px(28.0))
-                            .h(px(28.0))
+                            .w(px(EnvyLayout::BTN_MD_H))
+                            .h(px(EnvyLayout::BTN_MD_H))
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(6.0))
+                            .rounded(px(EnvyLayout::BTN_MD_RADIUS))
                             .border_1()
                             .border_color(if self.show_history {
                                 EnvyColors::border_strong()
@@ -1113,38 +1474,39 @@ impl Render for WorkspaceView {
                             .bg(if self.show_history {
                                 EnvyColors::bg_elevated()
                             } else {
-                                EnvyColors::bg_surface()
+                                EnvyColors::bg_control()
                             })
-                            .text_xs()
                             .text_color(if self.show_history {
                                 EnvyColors::text_primary()
                             } else {
                                 EnvyColors::text_secondary()
                             })
                             .cursor_pointer()
-                            .hover(|s| s.bg(EnvyColors::bg_hover()))
+                            .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .active(|s| s.opacity(0.75))
                             .tooltip(|window, cx| Tooltip::new("Version History").build(window, cx))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.show_history = !this.show_history;
                                 cx.notify();
                             }))
-                            .child(IconName::Clock),
+                            .child(icon_md(IconName::Clock)),
                     )
                     .child(
                         div()
                             .id("btn-settings")
-                            .w(px(28.0))
-                            .h(px(28.0))
+                            .w(px(EnvyLayout::BTN_MD_H))
+                            .h(px(EnvyLayout::BTN_MD_H))
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(6.0))
+                            .rounded(px(EnvyLayout::BTN_MD_RADIUS))
+                            .bg(EnvyColors::bg_control())
                             .border_1()
                             .border_color(EnvyColors::border_subtle())
-                            .text_xs()
                             .text_color(EnvyColors::text_secondary())
                             .cursor_pointer()
                             .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .active(|s| s.opacity(0.75))
                             .tooltip(|window, cx| Tooltip::new("Settings").build(window, cx))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 let ignore = this.ignore_text.clone();
@@ -1166,8 +1528,93 @@ impl Render for WorkspaceView {
                                 };
                                 cx.notify();
                             }))
-                            .child(IconName::Settings),
+                            .child(icon_md(IconName::Settings)),
                     ),
+            );
+
+        let is_resizing_sb = self.resizing_panel == Some(ResizePanel::Sidebar);
+        let is_resizing_hist = self.resizing_panel == Some(ResizePanel::History);
+
+        let sb_resize_handle = div()
+            .id("sidebar-resize-handle")
+            .w(px(6.0))
+            .h_full()
+            .cursor_col_resize()
+            .flex()
+            .justify_center()
+            .items_center()
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, ev: &gpui_kit::MouseDownEvent, _, cx| {
+                    this.resizing_panel = Some(ResizePanel::Sidebar);
+                    this.resize_start_x = f32::from(ev.position.x);
+                    this.resize_start_width = this.sidebar_width;
+                    cx.notify();
+                }),
+            )
+            .child(
+                div()
+                    .w(px(2.0))
+                    .h(px(if is_resizing_sb { 64.0 } else { 32.0 }))
+                    .rounded_full()
+                    .bg(if is_resizing_sb {
+                        EnvyColors::accent_white()
+                    } else {
+                        gpui_kit::transparent_black()
+                    }),
+            )
+            .hover(|s| s.bg(EnvyColors::bg_hover()));
+
+        let hist_resize_handle = div()
+            .id("history-resize-handle")
+            .w(px(6.0))
+            .h_full()
+            .cursor_col_resize()
+            .flex()
+            .justify_center()
+            .items_center()
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, ev: &gpui_kit::MouseDownEvent, _, cx| {
+                    this.resizing_panel = Some(ResizePanel::History);
+                    this.resize_start_x = f32::from(ev.position.x);
+                    this.resize_start_width = this.history_width;
+                    cx.notify();
+                }),
+            )
+            .child(
+                div()
+                    .w(px(2.0))
+                    .h(px(if is_resizing_hist { 64.0 } else { 32.0 }))
+                    .rounded_full()
+                    .bg(if is_resizing_hist {
+                        EnvyColors::accent_white()
+                    } else {
+                        gpui_kit::transparent_black()
+                    }),
+            )
+            .hover(|s| s.bg(EnvyColors::bg_hover()));
+
+        let hist_target_w = self.history_width;
+        let show_hist = self.show_history;
+        let history_panel = h_flex()
+            .h_full()
+            .overflow_hidden()
+            .child(hist_resize_handle)
+            .child(
+                div()
+                    .flex_1()
+                    .h_full()
+                    .overflow_hidden()
+                    .child(history_drawer::render_history_drawer(self, cx)),
+            )
+            .with_spring(
+                "history-drawer-spring",
+                SpringAnimation::new(fluid_spring()).to(if show_hist { 1.0 } else { 0.0 }),
+                move |this, t| {
+                    let t = t.clamp(0.0, 1.0);
+                    this.w(px((hist_target_w + 6.0) * t)).opacity(t)
+                },
             );
 
         v_flex()
@@ -1183,8 +1630,45 @@ impl Render for WorkspaceView {
                 this.redo_active(window, cx);
             }))
             .on_action(cx.listener(|this, _: &FocusFilter, window, cx| {
-                this.filter_input.update(cx, |inp, cx| inp.focus(window, cx));
+                this.open_global_search(window, cx);
             }))
+            .on_action(cx.listener(|this, _: &CloseOverlay, _, cx| {
+                if this.show_global_search {
+                    this.show_global_search = false;
+                    cx.notify();
+                }
+            }))
+            .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
+                this.handle_autocomplete_key(ev, window, cx);
+            }))
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
+                this.handle_global_search_key(ev, cx);
+            }))
+            .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, cx| {
+                let Some(panel) = this.resizing_panel else {
+                    return;
+                };
+                let cur_x = f32::from(ev.position.x);
+                match panel {
+                    ResizePanel::Sidebar => {
+                        let delta = cur_x - this.resize_start_x;
+                        this.sidebar_width = (this.resize_start_width + delta).clamp(180.0, 420.0);
+                    }
+                    ResizePanel::History => {
+                        let delta = this.resize_start_x - cur_x;
+                        this.history_width = (this.resize_start_width + delta).clamp(220.0, 480.0);
+                    }
+                }
+                cx.notify();
+            }))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|this, _, _, cx| {
+                    if this.resizing_panel.take().is_some() {
+                        cx.notify();
+                    }
+                }),
+            )
             .size_full()
             .bg(EnvyColors::bg_app())
             .text_color(cx.theme().foreground)
@@ -1192,21 +1676,52 @@ impl Render for WorkspaceView {
             .child(
                 h_flex()
                     .flex_1()
+                    .min_h_0()
                     .w_full()
+                    .p(px(EnvyLayout::BENTO_PAD))
+                    .gap(px(1.0))
                     .overflow_hidden()
                     .child(sidebar::render_sidebar(self, cx))
+                    .child(sb_resize_handle)
                     .child(editor::render_editor(self, cx))
-                    .when(self.show_history, |el| el.child(history_drawer::render_history_drawer(self, cx))),
+                    .child(history_panel),
             )
+            .child(global_search::render_global_search(self, cx))
             .child(modals::render_modals(self, cx))
-            .when(self.is_scanning && !self.projects.is_empty(), |el| {
+            .when_some(self.toast_message.clone(), |el, msg| {
                 el.child(
                     h_flex()
                         .absolute()
                         .bottom(px(16.0))
                         .right(px(16.0))
                         .px(px(12.0))
-                        .py(px(8.0))
+                        .h(px(34.0))
+                        .gap(px(8.0))
+                        .items_center()
+                        .rounded(px(8.0))
+                        .bg(EnvyColors::bg_elevated())
+                        .border_1()
+                        .border_color(EnvyColors::border_strong())
+                        .text_xs()
+                        .text_color(EnvyColors::text_primary())
+                        .child(div().text_color(EnvyColors::diff_add()).child(icon_sm(IconName::Check)))
+                        .child(msg)
+                        .with_animation(
+                            "toast-enter",
+                            Animation::new(Duration::from_millis(EnvyLayout::MOTION_MODAL_MS))
+                                .with_easing(ease_out_quint()),
+                            |this, delta| this.opacity(delta).bottom(px(8.0 + 8.0 * delta)),
+                        ),
+                )
+            })
+            .when(self.is_scanning && !self.projects.is_empty() && self.toast_message.is_none(), |el| {
+                el.child(
+                    h_flex()
+                        .absolute()
+                        .bottom(px(16.0))
+                        .right(px(16.0))
+                        .px(px(12.0))
+                        .h(px(34.0))
                         .gap(px(8.0))
                         .items_center()
                         .rounded(px(8.0))
@@ -1216,7 +1731,13 @@ impl Render for WorkspaceView {
                         .text_xs()
                         .text_color(EnvyColors::text_primary())
                         .child(Spinner::new().xsmall().color(EnvyColors::text_primary()))
-                        .child("Scanning..."),
+                        .child("Scanning...")
+                        .with_animation(
+                            "scan-pill-enter",
+                            Animation::new(Duration::from_millis(EnvyLayout::MOTION_MODAL_MS))
+                                .with_easing(ease_out_quint()),
+                            |this, delta| this.opacity(delta).bottom(px(8.0 + 8.0 * delta)),
+                        ),
                 )
             })
     }

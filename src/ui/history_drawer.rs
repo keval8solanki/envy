@@ -1,4 +1,4 @@
-use super::theme::EnvyColors;
+use super::theme::{EnvyColors, EnvyLayout, icon_sm, sized_icon};
 use super::WorkspaceView;
 use crate::env_file::EnvDocument;
 use crate::history::{self, DiffOp};
@@ -14,30 +14,44 @@ use gpui_kit::{
 pub fn render_history_drawer(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> impl IntoElement {
     let header = h_flex()
         .w_full()
+        .h(px(EnvyLayout::BTN_SM_H))
         .justify_between()
         .items_center()
         .child(
-            div()
-                .text_sm()
-                .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                .text_color(EnvyColors::text_primary())
-                .child("Version History"),
+            h_flex()
+                .gap(px(8.0))
+                .items_center()
+                .child(div().text_color(EnvyColors::text_secondary()).child(icon_sm(IconName::RotateCcw)))
+                .child(
+                    div()
+                        .text_sm()
+                        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                        .text_color(EnvyColors::text_primary())
+                        .child("Version History"),
+                ),
         )
         .child(
             div()
                 .id("close-history")
-                .p(px(4.0))
-                .rounded(px(4.0))
+                .w(px(EnvyLayout::BTN_SM_H))
+                .h(px(EnvyLayout::BTN_SM_H))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(EnvyLayout::BTN_SM_RADIUS))
+                .bg(EnvyColors::bg_control())
+                .border_1()
+                .border_color(EnvyColors::border_pane())
                 .cursor_pointer()
-                .text_xs()
-                .text_color(EnvyColors::text_muted())
+                .text_color(EnvyColors::text_secondary())
                 .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                .active(|s| s.opacity(0.75))
                 .tooltip(|window, cx| Tooltip::new("Close History").build(window, cx))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.show_history = false;
                     cx.notify();
                 }))
-                .child(IconName::X),
+                .child(icon_sm(IconName::X)),
         );
 
     let mut card_specs = Vec::new();
@@ -84,13 +98,15 @@ pub fn render_history_drawer(view: &WorkspaceView, cx: &mut Context<WorkspaceVie
     }
 
     v_flex()
-        .w(px(300.0))
+        .w_full()
         .h_full()
         .bg(EnvyColors::bg_surface())
-        .border_l_1()
-        .border_color(EnvyColors::border_subtle())
-        .p(px(14.0))
-        .gap(px(10.0))
+        .rounded(px(EnvyLayout::PANE_RADIUS))
+        .border_1()
+        .border_color(EnvyColors::border_pane())
+        .overflow_hidden()
+        .p(px(16.0))
+        .gap(px(12.0))
         .child(header)
         .child(
             v_flex()
@@ -169,19 +185,19 @@ fn render_diff_card(
 
     v_flex()
         .w_full()
-        .p(px(10.0))
+        .p(px(12.0))
         .gap(px(8.0))
-        .rounded(px(6.0))
+        .rounded(px(EnvyLayout::PANE_RADIUS))
         .bg(if is_current {
             EnvyColors::bg_elevated()
         } else {
-            EnvyColors::bg_app()
+            EnvyColors::bg_control()
         })
         .border_1()
         .border_color(if is_current {
             EnvyColors::border_strong()
         } else {
-            EnvyColors::border_subtle()
+            EnvyColors::border_pane()
         })
         .child(
             h_flex()
@@ -197,21 +213,24 @@ fn render_diff_card(
                 )
                 .when_some(restore_content, |el, content| {
                     el.child(
-                        div()
+                        h_flex()
                             .id(("restore-ver", idx))
-                            .w(px(24.0))
-                            .h(px(24.0))
-                            .flex()
+                            .flex_shrink_0()
+                            .h(px(26.0))
+                            .px(px(8.0))
+                            .gap(px(5.0))
                             .items_center()
                             .justify_center()
-                            .rounded(px(5.0))
-                            .bg(EnvyColors::bg_surface())
+                            .rounded(px(EnvyLayout::BTN_SM_RADIUS))
+                            .bg(EnvyColors::bg_elevated())
                             .border_1()
                             .border_color(EnvyColors::border_subtle())
                             .text_xs()
-                            .text_color(EnvyColors::text_secondary())
+                            .font_weight(gpui_kit::FontWeight::MEDIUM)
+                            .text_color(EnvyColors::text_primary())
                             .cursor_pointer()
-                            .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .hover(|s| s.bg(EnvyColors::bg_hover()).border_color(EnvyColors::border_strong()))
+                            .active(|s| s.opacity(0.75))
                             .tooltip(|window, cx| Tooltip::new("Restore this version").build(window, cx))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 if let Some(fp) = this.active_file.clone() {
@@ -219,14 +238,18 @@ fn render_diff_card(
                                     if let Some(buf) = this.buffers.get_mut(&fp) {
                                         buf.doc = new_doc;
                                         buf.dirty = true;
+                                        buf.selected_ids.clear();
                                         let snap = buf.doc.lines.clone();
                                         buf.undo.push(snap);
                                     }
+                                    this.autocomplete = None;
                                     this.sync_row_inputs(&fp, window, cx);
+                                    this.show_toast("Restored version — press ⌘S to save".into(), cx);
                                     cx.notify();
                                 }
                             }))
-                            .child(IconName::RotateCcw),
+                            .child(sized_icon(IconName::RotateCcw, 13.0))
+                            .child("Restore"),
                     )
                 }),
         )
