@@ -21,9 +21,70 @@ Library/
 ";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct ShortcutSettings {
+    pub global_search: String,
+    pub save_file: String,
+    pub undo: String,
+    pub redo: String,
+    pub close_overlay: String,
+}
+
+impl Default for ShortcutSettings {
+    fn default() -> Self {
+        Self {
+            global_search: "cmd-k".into(),
+            save_file: "cmd-s".into(),
+            undo: "cmd-z".into(),
+            redo: "cmd-r".into(),
+            close_overlay: "escape".into(),
+        }
+    }
+}
+
+pub fn format_keybinding_display(spec: &str) -> String {
+    let parts: Vec<&str> = spec.split('-').filter(|s| !s.is_empty()).collect();
+    if parts.is_empty() {
+        return "Unbound".into();
+    }
+    let mut out = String::new();
+    for (i, part) in parts.iter().enumerate() {
+        let is_last = i + 1 == parts.len();
+        if !is_last {
+            match *part {
+                "cmd" => out.push('⌘'),
+                "ctrl" => out.push('⌃'),
+                "alt" => out.push('⌥'),
+                "shift" => out.push('⇧'),
+                other => {
+                    out.push_str(&other.to_uppercase());
+                    out.push('+');
+                }
+            }
+        } else {
+            match *part {
+                "escape" => out.push_str("Esc"),
+                "space" => out.push_str("Space"),
+                "enter" => out.push_str("↵"),
+                "backspace" => out.push_str("⌫"),
+                "tab" => out.push_str("⇥"),
+                "up" => out.push('↑'),
+                "down" => out.push('↓'),
+                "left" => out.push('←'),
+                "right" => out.push('→'),
+                other => out.push_str(&other.to_uppercase()),
+            }
+        }
+    }
+    out
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
 pub struct AppSettings {
     pub scan_roots: Vec<PathBuf>,
     pub scan_on_launch: bool,
+    pub shortcuts: ShortcutSettings,
 }
 
 impl Default for AppSettings {
@@ -32,6 +93,7 @@ impl Default for AppSettings {
         Self {
             scan_roots: vec![home],
             scan_on_launch: true,
+            shortcuts: ShortcutSettings::default(),
         }
     }
 }
@@ -136,6 +198,7 @@ mod tests {
         let custom = AppSettings {
             scan_roots: vec![PathBuf::from("/tmp/projects")],
             scan_on_launch: false,
+            shortcuts: ShortcutSettings::default(),
         };
         store.save_settings(&custom).unwrap();
         assert_eq!(store.load_settings().unwrap(), custom);

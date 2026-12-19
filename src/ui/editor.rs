@@ -351,6 +351,7 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
     for (idx, r) in buf.row_inputs.iter().enumerate() {
         let lid = r.line_id;
         let is_sel = buf.selected_ids.contains(&lid);
+        let is_adding = view.adding_ids.contains(&lid);
         let is_removing = view.removing_ids.contains(&lid);
         let key_str = buf
             .doc
@@ -703,12 +704,14 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
                             ),
                     ),
             )
-            .when_some(ac_dropdown, |el, dd| el.child(dd))
-            .with_spring(
+            .when_some(ac_dropdown, |el, dd| el.child(dd));
+
+        let row = if is_adding || is_removing {
+            row.with_spring(
                 ("var-row-spring", lid),
                 SpringAnimation::new(fluid_spring())
                     .to(if is_removing { 0.0 } else { 1.0 })
-                    .from(0.0),
+                    .from(if is_removing { 1.0 } else { 0.0 }),
                 move |this, t| {
                     let t = t.clamp(0.0, 1.0);
                     if has_ac && t > 0.98 {
@@ -717,7 +720,11 @@ pub fn render_editor(view: &WorkspaceView, cx: &mut Context<WorkspaceView>) -> i
                         this.h(px(44.0 * t)).opacity(t).overflow_hidden()
                     }
                 },
-            );
+            )
+            .into_any_element()
+        } else {
+            row.into_any_element()
+        };
 
         rows_el.push(row);
     }

@@ -9,7 +9,7 @@ use crate::env_file::{self, EnvDocument, EnvLine, QuoteStyle};
 use crate::history::{HistoryStore, UndoStack, VersionEntry};
 use crate::references::{self, ReferenceCandidate, ReferenceStore};
 use crate::scanner::{self, ProjectGroup};
-use crate::settings::{self, AppSettings, SettingsStore};
+use crate::settings::{self, AppSettings, SettingsStore, ShortcutSettings};
 use crate::updater::{self, ReleaseInfo};
 use global_search::{SearchHit, SearchScope, collect_search_hits};
 use gpui_kit::assets::IconName;
@@ -33,16 +33,92 @@ use theme::{EnvyColors, EnvyLayout, fluid_spring, icon_md, icon_sm};
 actions!(envy, [SaveFile, UndoEdit, RedoEdit, FocusFilter, CloseOverlay]);
 
 pub fn register_keybindings(cx: &mut App) {
-    cx.bind_keys([
-        KeyBinding::new("cmd-s", SaveFile, None),
-        KeyBinding::new("cmd-s", SaveFile, Some("Input")),
-        KeyBinding::new("cmd-z", UndoEdit, None),
-        KeyBinding::new("cmd-r", RedoEdit, None),
-        KeyBinding::new("cmd-k", FocusFilter, None),
-        KeyBinding::new("cmd-k", FocusFilter, Some("Input")),
-        KeyBinding::new("escape", CloseOverlay, None),
-        KeyBinding::new("escape", CloseOverlay, Some("Input")),
-    ]);
+    let store = SettingsStore::new(SettingsStore::default_dir());
+    let shortcuts = store.load_settings().unwrap_or_default().shortcuts;
+    apply_keybindings(None, &shortcuts, cx);
+}
+
+pub fn apply_keybindings(
+    old: Option<&ShortcutSettings>,
+    new: &ShortcutSettings,
+    cx: &mut App,
+) {
+    if let Some(prev) = old {
+        let mut clear = Vec::new();
+        for spec in [
+            prev.save_file.as_str(),
+            prev.undo.as_str(),
+            prev.redo.as_str(),
+            prev.global_search.as_str(),
+            prev.close_overlay.as_str(),
+        ] {
+            if !spec.is_empty() {
+                let s: &'static str = Box::leak(spec.to_string().into_boxed_str());
+                clear.push(KeyBinding::new(s, gpui_kit::NoAction, None));
+                clear.push(KeyBinding::new(s, gpui_kit::NoAction, Some("Input")));
+            }
+        }
+        cx.bind_keys(clear);
+    }
+
+    let mut bindings = Vec::new();
+    let leak = |s: &str| -> &'static str { Box::leak(s.to_string().into_boxed_str()) };
+    if !new.save_file.is_empty() {
+        let s = leak(&new.save_file);
+        bindings.push(KeyBinding::new(s, SaveFile, None));
+        bindings.push(KeyBinding::new(s, SaveFile, Some("Input")));
+    }
+    if !new.undo.is_empty() {
+        bindings.push(KeyBinding::new(leak(&new.undo), UndoEdit, None));
+    }
+    if !new.redo.is_empty() {
+        bindings.push(KeyBinding::new(leak(&new.redo), RedoEdit, None));
+    }
+    if !new.global_search.is_empty() {
+        let s = leak(&new.global_search);
+        bindings.push(KeyBinding::new(s, FocusFilter, None));
+        bindings.push(KeyBinding::new(s, FocusFilter, Some("Input")));
+    }
+    if !new.close_overlay.is_empty() {
+        let s = leak(&new.close_overlay);
+        bindings.push(KeyBinding::new(s, CloseOverlay, None));
+        bindings.push(KeyBinding::new(s, CloseOverlay, Some("Input")));
+    }
+    cx.bind_keys(bindings);
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ShortcutAction {
+    GlobalSearch,
+    SaveFile,
+    Undo,
+    Redo,
+    CloseOverlay,
+}
+
+fn keystroke_to_spec(ks: &gpui_kit::Keystroke) -> Option<String> {
+    let key = ks.key.as_str();
+    if matches!(
+        key,
+        "cmd" | "command" | "ctrl" | "control" | "alt" | "option" | "shift" | "platform" | "function"
+    ) {
+        return None;
+    }
+    let mut parts = Vec::new();
+    if ks.modifiers.control {
+        parts.push("ctrl");
+    }
+    if ks.modifiers.alt {
+        parts.push("alt");
+    }
+    if ks.modifiers.shift {
+        parts.push("shift");
+    }
+    if ks.modifiers.platform {
+        parts.push("cmd");
+    }
+    parts.push(key);
+    Some(parts.join("-"))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,6 +156,8 @@ pub enum ActiveModal {
     Settings {
         roots_text: Vec<String>,
         scan_on_launch: bool,
+        shortcuts: ShortcutSettings,
+        recording_shortcut: Option<ShortcutAction>,
     },
     Transfer {
         line_ids: Vec<u64>,
@@ -145,12 +223,15 @@ pub struct WorkspaceView {
     pub resize_start_width: f32,
     pub toast_message: Option<String>,
     pub toast_seq: u64,
+    pub adding_ids: HashSet<u64>,
     pub removing_ids: HashSet<u64>,
     pub modal: ActiveModal,
     pub modal_input: Entity<InputState>,
     pub settings_include_input: Entity<TextareaState>,
     pub settings_ignore_input: Entity<TextareaState>,
     pub settings_root_input: Entity<InputState>,
+    pub settings_search_input: Entity<InputState>,
+    pub settings_category: usize,
     pub autocomplete: Option<AutocompleteState>,
     pub copied_pairs: Vec<(String, String)>,
     pub _subs: Vec<Subscription>,
@@ -182,15 +263,17 @@ impl WorkspaceView {
         let modal_input = cx.new(|cx| InputState::new(window, cx).placeholder(".env.local"));
         let settings_include_input = cx.new(|cx| {
             TextareaState::new(window, cx)
-                .rows(4)
+                .rows(2)
                 .default_value(include_text.clone())
         });
         let settings_ignore_input = cx.new(|cx| {
             TextareaState::new(window, cx)
-                .rows(6)
+                .rows(10)
                 .default_value(ignore_text.clone())
         });
         let settings_root_input = cx.new(|cx| InputState::new(window, cx).placeholder("~/Projects"));
+        let settings_search_input =
+            cx.new(|cx| InputState::new(window, cx).placeholder("Search settings..."));
 
         let gs_sub = cx.subscribe(&global_search_input, |this, input, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
@@ -239,12 +322,15 @@ impl WorkspaceView {
             resize_start_width: 260.0,
             toast_message: None,
             toast_seq: 0,
+            adding_ids: HashSet::new(),
             removing_ids: HashSet::new(),
             modal: ActiveModal::None,
             modal_input,
             settings_include_input,
             settings_ignore_input,
             settings_root_input,
+            settings_search_input,
+            settings_category: 0,
             autocomplete: None,
             copied_pairs: Vec::new(),
             _subs: vec![gs_sub],
@@ -782,9 +868,10 @@ impl WorkspaceView {
 
     pub fn add_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(file_path) = self.active_file.clone() else { return; };
+        let new_id = env_file::next_id();
         if let Some(buf) = self.buffers.get_mut(&file_path) {
             buf.doc.lines.push(EnvLine::Pair {
-                id: env_file::next_id(),
+                id: new_id,
                 key: String::new(),
                 value: String::new(),
                 quote: QuoteStyle::None,
@@ -794,8 +881,21 @@ impl WorkspaceView {
             let snapshot = buf.doc.lines.clone();
             buf.undo.push(snapshot);
         }
+        self.adding_ids.insert(new_id);
         self.sync_row_inputs(&file_path, window, cx);
         cx.notify();
+
+        cx.spawn_in(window, async move |this, cx| {
+            cx.background_executor()
+                .timer(Duration::from_millis(350))
+                .await;
+            let _ = this.update(cx, |this, cx| {
+                if this.adding_ids.remove(&new_id) {
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
     }
 
     pub fn show_toast(&mut self, msg: String, cx: &mut Context<Self>) {
@@ -1311,7 +1411,7 @@ impl Render for WorkspaceView {
         let topbar = h_flex()
             .h(px(EnvyLayout::TOPBAR_H))
             .w_full()
-            .pl(px(78.0))
+            .pl(px(92.0))
             .pr(px(16.0))
             .justify_between()
             .items_center()
@@ -1491,7 +1591,8 @@ impl Render for WorkspaceView {
                             }))
                             .child(icon_md(IconName::Clock)),
                     )
-                    .child(
+                    .child({
+                        let settings_open = matches!(self.modal, ActiveModal::Settings { .. });
                         div()
                             .id("btn-settings")
                             .w(px(EnvyLayout::BTN_MD_H))
@@ -1500,36 +1601,64 @@ impl Render for WorkspaceView {
                             .items_center()
                             .justify_center()
                             .rounded(px(EnvyLayout::BTN_MD_RADIUS))
-                            .bg(EnvyColors::bg_control())
                             .border_1()
-                            .border_color(EnvyColors::border_subtle())
-                            .text_color(EnvyColors::text_secondary())
+                            .border_color(if settings_open {
+                                EnvyColors::border_strong()
+                            } else {
+                                EnvyColors::border_subtle()
+                            })
+                            .bg(if settings_open {
+                                EnvyColors::bg_elevated()
+                            } else {
+                                EnvyColors::bg_control()
+                            })
+                            .text_color(if settings_open {
+                                EnvyColors::text_primary()
+                            } else {
+                                EnvyColors::text_secondary()
+                            })
                             .cursor_pointer()
-                            .hover(|s| s.bg(EnvyColors::bg_hover()).text_color(EnvyColors::text_primary()))
+                            .hover(|s| {
+                                s.bg(EnvyColors::bg_hover())
+                                    .text_color(EnvyColors::text_primary())
+                            })
                             .active(|s| s.opacity(0.75))
                             .tooltip(|window, cx| Tooltip::new("Settings").build(window, cx))
                             .on_click(cx.listener(|this, _, window, cx| {
-                                let ignore = this.ignore_text.clone();
-                                let include = this.include_text.clone();
-                                this.settings_include_input.update(cx, |inp, cx| {
-                                    inp.set_value(include, window, cx);
-                                });
-                                this.settings_ignore_input.update(cx, |inp, cx| {
-                                    inp.set_value(ignore, window, cx);
-                                });
-                                this.modal = ActiveModal::Settings {
-                                    roots_text: this
-                                        .settings
-                                        .scan_roots
-                                        .iter()
-                                        .map(|p| p.display().to_string())
-                                        .collect(),
-                                    scan_on_launch: this.settings.scan_on_launch,
-                                };
+                                if matches!(this.modal, ActiveModal::Settings { .. }) {
+                                    this.modal = ActiveModal::None;
+                                } else {
+                                    let ignore = this.ignore_text.clone();
+                                    let include = this.include_text.clone();
+                                    this.settings_include_input.update(cx, |inp, cx| {
+                                        inp.set_value(include, window, cx);
+                                    });
+                                    this.settings_ignore_input.update(cx, |inp, cx| {
+                                        inp.set_value(ignore, window, cx);
+                                    });
+                                    this.settings_root_input.update(cx, |inp, cx| {
+                                        inp.set_value("", window, cx);
+                                    });
+                                    this.settings_search_input.update(cx, |inp, cx| {
+                                        inp.set_value("", window, cx);
+                                    });
+                                    this.settings_category = 0;
+                                    this.modal = ActiveModal::Settings {
+                                        roots_text: this
+                                            .settings
+                                            .scan_roots
+                                            .iter()
+                                            .map(|p| p.display().to_string())
+                                            .collect(),
+                                        scan_on_launch: this.settings.scan_on_launch,
+                                        shortcuts: this.settings.shortcuts.clone(),
+                                        recording_shortcut: None,
+                                    };
+                                }
                                 cx.notify();
                             }))
-                            .child(icon_md(IconName::Settings)),
-                    ),
+                            .child(icon_md(IconName::Settings))
+                    }),
             );
 
         let is_resizing_sb = self.resizing_panel == Some(ResizePanel::Sidebar);
@@ -1636,9 +1765,36 @@ impl Render for WorkspaceView {
                 if this.show_global_search {
                     this.show_global_search = false;
                     cx.notify();
+                } else if matches!(this.modal, ActiveModal::Settings { .. }) {
+                    this.modal = ActiveModal::None;
+                    cx.notify();
                 }
             }))
             .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
+                if let ActiveModal::Settings {
+                    recording_shortcut,
+                    shortcuts,
+                    ..
+                } = &mut this.modal
+                {
+                    if let Some(action) = *recording_shortcut {
+                        if let Some(spec) = keystroke_to_spec(&ev.keystroke) {
+                            match action {
+                                ShortcutAction::GlobalSearch => shortcuts.global_search = spec,
+                                ShortcutAction::SaveFile => shortcuts.save_file = spec,
+                                ShortcutAction::Undo => shortcuts.undo = spec,
+                                ShortcutAction::Redo => shortcuts.redo = spec,
+                                ShortcutAction::CloseOverlay => shortcuts.close_overlay = spec,
+                            }
+                            *recording_shortcut = None;
+                            cx.stop_propagation();
+                            cx.notify();
+                            return;
+                        }
+                        cx.stop_propagation();
+                        return;
+                    }
+                }
                 this.handle_autocomplete_key(ev, window, cx);
             }))
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
@@ -1675,6 +1831,7 @@ impl Render for WorkspaceView {
             .child(topbar)
             .child(
                 h_flex()
+                    .relative()
                     .flex_1()
                     .min_h_0()
                     .w_full()
@@ -1684,7 +1841,8 @@ impl Render for WorkspaceView {
                     .child(sidebar::render_sidebar(self, cx))
                     .child(sb_resize_handle)
                     .child(editor::render_editor(self, cx))
-                    .child(history_panel),
+                    .child(history_panel)
+                    .child(modals::render_settings_page(self, cx)),
             )
             .child(global_search::render_global_search(self, cx))
             .child(modals::render_modals(self, cx))

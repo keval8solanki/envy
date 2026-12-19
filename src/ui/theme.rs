@@ -45,9 +45,7 @@ impl EnvyLayout {
     pub const BTN_MD_ICON: f32 = 16.0;
     pub const BTN_MD_RADIUS: f32 = 8.0;
 
-    pub const MOTION_ROW_MS: u64 = 160;
     pub const MOTION_MODAL_MS: u64 = 180;
-    pub const MOTION_PANEL_MS: u64 = 220;
 }
 
 /// Smooth, critically-damped spring for panels, drawers, and accordions.
